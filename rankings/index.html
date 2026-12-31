@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premier League player rankings</title>
+<meta name="claude:search" content="A football player stats app for 10 European leagues in 2025/26 (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Liga Portugal, Championship, Jupiler Pro League, Süper Lig), one league at a time: sortable rankings by shooting, creation, passing, carrying, defending and goalkeeping in totals, per 90 or possession-adjusted per 90, plus a player card with percentile pills and dot strips, a pizza chart, a scatter plot of any two stats and a stat filter. Similar to FBref or a scouting dashboard, dark or light.">
+<style>
+:root{color-scheme:light;--bg:#f9f9f7;--panel:#fcfcfb;--chip:#efeee9;--line:#e1e0d9;--text:#0b0b0b;--text-2:#52514e;--muted:#898781;--accent:#2a78d6;--accent-soft:#e6f0fb;--row-hover:#f1f4f8;--dot:#9aa3b0;--axis:#c3c2b7;--hl:#eb6834;
+  --cat-1:#2a78d6;--cat-2:#eb6834;--cat-3:#1baf7a;--cat-4:#eda100;--cat-5:#e87ba4;--cat-6:#008300;--cat-7:#6250d6}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d0d0d;--panel:#1a1a19;--chip:#262624;--line:#2c2c2a;--text:#f0efec;--text-2:#c3c2b7;--muted:#898781;--accent:#3987e5;--accent-soft:#1b2a3d;--row-hover:#222321;--dot:#6b7280;--axis:#383835;--hl:#d95926;
+  --cat-1:#3987e5;--cat-2:#d95926;--cat-3:#199e70;--cat-4:#c98500;--cat-5:#d55181;--cat-6:#0ca30c;--cat-7:#9085e9}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--bg:#0d0d0d;--panel:#1a1a19;--chip:#262624;--line:#2c2c2a;--text:#f0efec;--text-2:#c3c2b7;--muted:#898781;--accent:#3987e5;--accent-soft:#1b2a3d;--row-hover:#222321;--dot:#6b7280;--axis:#383835;--hl:#d95926;
+  --cat-1:#3987e5;--cat-2:#d95926;--cat-3:#199e70;--cat-4:#c98500;--cat-5:#d55181;--cat-6:#0ca30c;--cat-7:#9085e9}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--text);font:350 14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:.017em;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dim{color:var(--text-2)}
+.faint{color:var(--muted)}
+header{padding:14px 24px 0}
+h1{font-size:19px;line-height:1.4;font-weight:600;letter-spacing:-.01em;margin:0}
+#league{font:inherit;color:inherit;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:2px 6px;cursor:pointer}
+.sub{font-size:12.5px;color:var(--text-2)}
+.tabs{display:flex;gap:0;padding:0 24px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a,.tabs button{flex:none;display:block;border:0;background:none;color:var(--text-2);text-decoration:none;border-bottom:2px solid transparent;font-size:14px}
+#nav{margin-top:10px}
+#nav a{padding:10px 14px;font-weight:350}
+#nav a[aria-current]{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+#cats button{padding:9px 11px;font-weight:350}
+#cats button[aria-pressed=true]{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.tabs a:hover,.tabs button:hover{color:var(--text)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 24px 0}
+.ctrl+.ctrl{padding-top:10px}
+.seg{display:flex;background:var(--chip);border-radius:8px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:6px;color:var(--text-2)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--text);font-weight:500}
+input[type=search],input[type=number],select{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:14px;min-height:33px}
+input[type=search]{width:220px}
+select{width:163px}
+.mm{display:flex;align-items:center;gap:10px;color:var(--text-2)}
+.mm b{color:var(--text);font-weight:350;min-width:2.5em}
+input[type=range]{accent-color:var(--accent);width:130px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 12px;min-height:33px}
+.btn:hover{border-color:var(--accent)}
+a.btn{color:var(--text);text-decoration:none;display:inline-flex;align-items:center}
+.or{color:var(--muted)}
+.note{font-size:12.5px;color:var(--text-2);padding:8px 24px}
+.wrap{margin:0 24px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:auto;max-height:calc(100vh - 24px)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:500;color:var(--text-2);position:sticky;top:0;background:var(--panel);z-index:2;cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}
+th.sorted{color:var(--accent)}
+th .arrow{font-size:10px;margin-left:2px}
+td.sortcol{background:var(--accent-soft);font-weight:500}
+.frz{position:sticky;background:var(--panel);z-index:1}
+th.frz{z-index:3}
+.f0{left:0;width:45px;min-width:45px;color:var(--muted)}
+.f1{left:45px;width:212px;min-width:212px;max-width:212px;padding-block:5px}
+.f2{left:257px;width:152px;min-width:152px;max-width:152px;overflow:hidden;text-overflow:ellipsis;box-shadow:inset -1px 0 var(--line)}
+.pname{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.ppos{display:block;font-size:11.5px;line-height:1.2;color:var(--muted)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--row-hover)}
+tbody tr:hover td.sortcol{background:var(--accent-soft)}
+.more{display:block;margin:12px auto 32px}
+.empty{padding:36px;text-align:center;color:var(--text-2)}
+section[hidden]{display:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin:16px 24px}
+.panel h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin:0 0 12px}
+/* player card */
+.card-head{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ph{width:96px;height:96px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:37px;font-weight:600;color:var(--text-2);flex:none}
+.card-head h2{font-size:24px;line-height:1.4;font-weight:600;letter-spacing:-.01em;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:13px;color:var(--text-2)}
+.facts b{color:var(--text);font-weight:500}
+.kpis{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.kpi{background:var(--chip);border-radius:8px;padding:8px 14px;min-width:84px}
+.kpi b{display:block;font-size:20px;line-height:1.4;font-weight:600}
+.kpi b small{font-size:13px;color:var(--text-2);font-weight:350}
+.kpi span{font-size:11.5px;color:var(--text-2)}
+.warnline{background:var(--chip);border-radius:8px;padding:8px 12px;margin-top:14px;font-size:13px;color:var(--text-2)}
+.warnline b{color:var(--text);font-weight:500}
+.cat-h{display:flex;align-items:center;gap:8px;margin:22px 0 6px;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text-2)}
+.cat-h i{width:10px;height:10px;border-radius:2px}
+.srow{display:grid;grid-template-columns:220px 92px 52px minmax(0,1fr);gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.sl{font-weight:350}
+.sl small{display:block;font-size:11.5px;font-weight:350;color:var(--text-2)}
+.sv{text-align:right;font-variant-numeric:tabular-nums}
+.sv small{font-size:11.5px;color:var(--muted);margin-left:2px}
+.pill{display:inline-block;width:40px;text-align:center;border-radius:999px;padding:2px 0;font-size:12.5px;font-weight:600;color:#0b0b0b;font-variant-numeric:tabular-nums}
+.strip{width:300px;max-width:100%;height:26px;display:block;justify-self:center}
+@media(max-width:760px){.srow{grid-template-columns:minmax(0,1fr) auto auto}.strip{grid-column:1/-1}.kpis{margin-left:0}}
+/* pizza */
+.pz{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin:16px 24px}
+.pz .panel{margin:0}
+@media(max-width:1000px){.pz{grid-template-columns:minmax(0,1fr)}}
+.pz-head{display:flex;gap:14px;align-items:center}
+.pz-head .ph{width:56px;height:56px;font-size:21px}
+.pz-head h2{font-size:18px;margin:0;line-height:1.3}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:12.5px;color:var(--text-2)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#pz{width:100%;display:block}
+.slist{display:grid;gap:2px}
+.si{display:grid;grid-template-columns:10px minmax(0,1fr) 110px 28px;gap:10px;align-items:center;padding:4px 0}
+.si i{width:10px;height:10px;border-radius:2px}
+.si select{width:100%;min-height:28px;padding:3px 6px;font-size:13px}
+.iconbtn{background:none;border:0;color:var(--muted);font-size:16px;min-width:28px;min-height:28px;border-radius:6px}
+.iconbtn:hover{color:var(--text);background:var(--chip)}
+/* scatter */
+#sc{width:100%;display:block}
+.dot{cursor:pointer}
+.dot:hover{stroke:var(--text);stroke-width:1.5}
+/* filter */
+.cond{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0}
+.cond input[type=number]{width:80px}
+.hint{font-size:12px;color:var(--muted);flex:1;min-width:180px}
+.chip{display:inline-block;background:var(--chip);border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;font-size:12px;white-space:nowrap}
+.chip b{font-weight:600;margin-left:4px}
+td.wcell{white-space:normal;text-align:left;min-width:220px;line-height:1.45}
+.mrow{white-space:nowrap}
+.mrow .sim{display:inline-block;width:34px;font-weight:600;font-variant-numeric:tabular-nums}
+#utbl tbody tr{cursor:pointer}
+#utbl tbody tr[aria-selected=true] td{background:var(--accent-soft)}
+#udetail table td,#udetail table th{position:static}
+#udetail .pill{width:36px}
+.ucmp{display:grid;grid-template-columns:minmax(0,640px) minmax(240px,1fr);gap:24px;align-items:start;margin-bottom:18px}
+@media(max-width:900px){.ucmp{grid-template-columns:minmax(0,1fr)}}
+#upz,#cpz{width:100%;max-width:640px;display:block}
+.cpick{min-width:380px;max-width:100%}
+.ucmp.big{grid-template-columns:minmax(0,820px) minmax(240px,1fr)}
+@media(max-width:1200px){.ucmp.big{grid-template-columns:minmax(0,1fr)}}
+#cpz{max-width:820px}
+#ufit{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+#ufit .ctrl{padding:0 0 10px;flex-wrap:wrap}
+#ufit label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)}
+#ufit input[type=range]{width:90px}
+#ufit td.why{white-space:normal;text-align:left;min-width:320px;line-height:1.45;font-size:12.5px;color:var(--text-2)}
+#cstats{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 0 12px}
+#cstats .chip{display:inline-flex;align-items:center;gap:2px;padding-right:2px}
+#cstats .chip button{background:none;border:0;color:var(--muted);font-size:14px;padding:0 4px;cursor:pointer}
+.uwhy h4{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin:14px 0 6px}
+.uwhy ul{margin:0;padding-left:18px;line-height:1.7}
+.panel h3 .dim{text-transform:none;letter-spacing:0;font-weight:350}
+th small{display:block;font-weight:350;color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--chip);border:1px solid var(--accent);padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+footer{color:var(--muted);font-size:12px;padding:16px 24px 32px}
+footer a{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){header,.ctrl,.note{padding-inline:12px}.tabs{padding:0 12px}.wrap,.panel,.pz{margin-inline:12px}input[type=search],select,input[type=number]{font-size:16px}.f1{width:150px;min-width:150px;max-width:150px}.f2{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1><select id="league" aria-label="League"><option>Premier League</option></select> <span id="lg">2025/26 — Player Stats</span></h1>
+  <div class="sub" id="sub">Loading player data…</div>
+</header>
+<nav class="tabs" id="nav">
+  <a href="#rankings">Rankings</a>
+  <a href="#card">Player card</a>
+  <a href="#pizza">Pizza chart</a>
+  <a href="#scatter">Scatter plot</a>
+  <a href="#filter">Stat filter</a>
+  <a href="#u17">U17 matches</a>
+  <a href="#compare">Compare</a>
+</nav>
+
+<main>
+  <section id="v-rankings" hidden>
+    <div class="ctrl">
+      <div class="seg" id="mode">
+        <button data-m="total" aria-pressed="true">Total</button>
+        <button data-m="p90" aria-pressed="false">Per 90</button>
+        <button data-m="padj" aria-pressed="false">pAdj per 90</button>
+      </div>
+      <input type="search" id="q" placeholder="Search player…" aria-label="Search player">
+      <select id="team" aria-label="Team"><option value="">All teams</option></select>
+      <div class="seg" id="pos">
+        <button data-p="" aria-pressed="true">All</button>
+        <button data-p="GK" aria-pressed="false">GK</button>
+        <button data-p="DEF" aria-pressed="false">DEF</button>
+        <button data-p="MID" aria-pressed="false">MID</button>
+        <button data-p="FWD" aria-pressed="false">FWD</button>
+      </div>
+      <label class="mm">Min. minutes <input type="range" id="mins" min="0" max="3420" step="90" value="0"> <b id="minsv">0</b></label>
+    </div>
+    <div class="ctrl"><button class="btn" id="copy" title="Copies the table as CSV, ready to paste into Excel or Sheets">Export CSV</button></div>
+    <nav class="tabs" id="cats" style="margin-top:14px"></nav>
+    <div class="note" id="sum"></div>
+    <div class="wrap"><table id="tbl"></table></div>
+    <button class="btn more" id="more" hidden>Show 100 more</button>
+  </section>
+
+  <section id="v-card" hidden>
+    <div class="ctrl picker" data-for="card"></div>
+    <div class="ctrl"><label class="mm">Compare with <select id="ccmp" aria-label="Compare with" style="width:180px"></select></label><a class="btn" href="#pizza" style="text-decoration:none">Pizza chart →</a></div>
+    <div class="panel" id="cardbody"></div>
+  </section>
+
+  <section id="v-pizza" hidden>
+    <div class="ctrl picker" data-for="pizza"></div>
+    <div class="ctrl"><label class="mm">Compare with <select id="pcmp" aria-label="Compare with" style="width:180px"></select></label><a class="btn" href="#card" style="text-decoration:none">← Player card</a></div>
+    <div class="pz">
+      <div class="panel"><div id="pzhead"></div><svg id="pz" role="img" aria-label="Pizza chart of percentiles"></svg></div>
+      <div class="panel"><h3 id="pzlisth">Stats</h3><div class="slist" id="pzlist"></div><div class="ctrl" style="padding:12px 0 0"><select id="pzadd" aria-label="Add a stat" style="width:100%"></select></div><div class="ctrl" style="padding:8px 0 0"><button class="btn" id="pzreset">Reset to default stats</button></div></div>
+    </div>
+  </section>
+
+  <section id="v-scatter" hidden>
+    <div class="ctrl">
+      <span class="faint">X</span><select id="sx" aria-label="X axis stat"></select><select id="sxn" aria-label="X axis scale" style="width:110px"><option value="p90">Per 90</option><option value="total">Total</option></select>
+      <span class="faint">Y</span><select id="sy" aria-label="Y axis stat"></select><select id="syn" aria-label="Y axis scale" style="width:110px"><option value="p90">Per 90</option><option value="total">Total</option></select>
+      <button class="btn" id="swap" title="Swap axes" aria-label="Swap axes">⇄</button>
+    </div>
+    <div class="ctrl">
+      <label class="mm">Min. minutes <input type="range" id="smins" min="0" max="3420" step="90" value="450"> <b id="sminsv">450</b></label>
+      <select id="spos" aria-label="Positions"></select>
+      <select id="steam" aria-label="Teams"><option value="">All teams</option></select>
+      <label class="mm">Labels <select id="slab" aria-label="Labels" style="width:90px"><option value="0">None</option><option value="5">Top 5</option><option value="10" selected>Top 10</option><option value="20">Top 20</option></select></label>
+      <input type="search" id="shl" list="names" placeholder="Highlight a player…" aria-label="Highlight a player">
+    </div>
+    <div class="panel" style="padding:14px"><svg id="sc" role="img" aria-label="Scatter plot"></svg></div>
+    <div class="note" id="ssum" style="margin-top:-8px"></div>
+  </section>
+
+  <section id="v-filter" hidden>
+    <div class="ctrl">
+      <label class="mm">Min. minutes <input type="range" id="fmins" min="0" max="3420" step="90" value="450"> <b id="fminsv">450</b></label>
+      <select id="fpos" aria-label="Positions"></select>
+      <select id="fteam" aria-label="Teams"><option value="">All teams</option></select>
+    </div>
+    <div class="panel">
+      <h3>Conditions <span class="dim">— a player must meet all of them; leave min or max empty for no limit; percentages in %</span></h3>
+      <div id="conds"></div>
+      <div class="ctrl" style="padding:10px 0 0"><button class="btn" id="addc">+ Add condition</button><button class="btn" id="clrc">Clear all</button></div>
+    </div>
+    <div class="note" id="fsum"></div>
+    <div class="wrap"><table id="ftbl"></table></div>
+    <p></p>
+  </section>
+  <section id="v-u17" hidden>
+    <div class="ctrl">
+      <input type="search" id="uq" placeholder="Search U17 player or senior match…" aria-label="Search U17 player or senior match">
+      <select id="uteam" aria-label="U17 team"><option value="">All U17 teams</option></select>
+      <div class="seg" id="upos">
+        <button data-u="" aria-pressed="true">All</button>
+        <button data-u="ST" aria-pressed="false">ST</button>
+        <button data-u="W" aria-pressed="false">W</button>
+        <button data-u="AM" aria-pressed="false">AM</button>
+        <button data-u="MF" aria-pressed="false">MF</button>
+        <button data-u="FB" aria-pressed="false">FB</button>
+        <button data-u="CB" aria-pressed="false">CB</button>
+        <button data-u="GK" aria-pressed="false">GK</button>
+      </div>
+      <select id="uleague" aria-label="Senior league"><option value="">Matches in any league</option></select>
+    </div>
+    <div class="note" id="usum"></div>
+    <div class="panel" id="udetail" hidden></div>
+    <div class="wrap"><table id="utbl"></table></div>
+  </section>
+  <section id="v-compare" hidden>
+    <div class="ctrl">
+      <input type="search" id="ca" list="cnames" class="cpick" placeholder="Player 1: type a U17 or senior name…" aria-label="Player 1">
+      <span class="faint">vs</span>
+      <input type="search" id="cb" list="cnames" class="cpick" placeholder="Player 2: type a U17 or senior name…" aria-label="Player 2">
+      <button id="cswap" title="Swap the two players">⇄ Swap</button>
+      <span class="faint">Stats for</span>
+      <div class="seg" id="cgrp">
+        <button data-c="" aria-pressed="true">Player 1's position</button>
+        <button data-c="ATT" aria-pressed="false">Attackers</button>
+        <button data-c="MID" aria-pressed="false">Midfielders</button>
+        <button data-c="DEF" aria-pressed="false">Defenders</button>
+        <button data-c="GK" aria-pressed="false">Goalkeepers</button>
+        <button data-c="ALL" aria-pressed="false">All stats</button>
+      </div>
+    </div>
+    <div id="cstats"></div>
+    <div class="note" id="csum"></div>
+    <div class="panel" id="cdetail"></div>
+  </section>
+  <datalist id="names"></datalist>
+  <datalist id="cnames"></datalist>
+</main>
+<footer>Data from <a href="https://www.flashscore.com">Flashscore</a>. U17 matches compare U17 World Cup 2025 player stats with senior Flashscore data from 10 leagues. Possession-adjusted values use raw × 50 / (100 − team possession %), per match. Ratings are Flashscore ratings, averaged by minutes.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const GROUP = { Goalkeeper: "GK", "Centre back": "DEF", Fullback: "DEF", Defender: "DEF", Wingback: "DEF", Midfielder: "MID", "Attacking midfielder": "MID", Winger: "FWD", Striker: "FWD", Forward: "FWD" };
+// broad groups (GK/DEF/MID/FWD) and exact-position groups (fg) used to compare players like for like
+const FINE = { Goalkeeper: "GK", "Centre back": "CB", Fullback: "FB", Wingback: "FB", Defender: "ODF", Midfielder: "MF", "Attacking midfielder": "AM", Winger: "W", Striker: "ST", Forward: "ST" };
+const GNAME = { GK: "Goalkeepers", DEF: "Defenders", MID: "Midfielders", FWD: "Forwards", ALL: "All players", CB: "Centre backs", FB: "Fullbacks", ODF: "Other defenders", MF: "Midfielders (central)", AM: "Attacking midfielders", W: "Wingers", ST: "Strikers" };
+const GONE = { GK: "goalkeepers", DEF: "defenders", MID: "midfielders", FWD: "forwards", ALL: "players", CB: "centre backs", FB: "fullbacks", ODF: "other defenders", MF: "central midfielders", AM: "attacking midfielders", W: "wingers", ST: "strikers" };
+const inGroup = (p, g) => !g || g === "ALL" || p.g === g || p.fg === g;
+const POOL_MIN = 450;
+
+let P = []; // players: {player, team, position, g, apps, starts, minutes, rating, ...totals, *_padj90}
+const t = (p, k) => p[k] ?? 0;
+const pct = (a, b) => (b ? (a / b) * 100 : null);
+
+// stat definitions. kind: n = count (scales per 90), d = decimal count (scales), r = ratio %, x = no scaling
+// pa = possession-adjusted key(s) for pAdj mode; neg = lower is better; d = description on the card
+const S = {
+  goals: { l: "Goals", k: "n", d: "Goals scored", v: (p) => t(p, "goals") },
+  xg: { l: "xG", k: "d", d: "Expected goals (xG)", v: (p) => t(p, "expected_goals_xg") },
+  xgot: { l: "xGOT", k: "d", d: "xG on target (xGOT)", v: (p) => t(p, "xg_on_target_xgot") },
+  gmxg: { l: "Goals − xG", k: "d", d: "Goals minus expected goals", v: (p) => t(p, "goals") - t(p, "expected_goals_xg") },
+  shots: { l: "Shots", k: "n", d: "Total shots", v: (p) => t(p, "total_shots") },
+  sot: { l: "SoT", k: "n", d: "Shots on target", v: (p) => t(p, "shots_on_target") },
+  sotp: { l: "SoT %", k: "r", d: "Shots on target / shots", v: (p) => pct(t(p, "shots_on_target"), t(p, "total_shots")) },
+  sib: { l: "Shots in Box", k: "n", d: "Shots inside box", v: (p) => t(p, "shots_inside_the_box") },
+  sibp: { l: "Shots in Box %", k: "r", d: "Share of shots inside the box", v: (p) => pct(t(p, "shots_inside_the_box"), t(p, "total_shots")) },
+  sob: { l: "Shots Outside Box", k: "n", d: "Shots from outside the box", v: (p) => t(p, "shots_outside_the_box") },
+  head: { l: "Headed Shots", k: "n", d: "Shots with the head", v: (p) => t(p, "headed_shots") },
+  blk: { l: "Blocked Shots", k: "n", d: "Shots blocked by a defender", v: (p) => t(p, "blocked_shots") },
+  off: { l: "Off Target", k: "n", d: "Shots off target", v: (p) => t(p, "shots_off_target") },
+  bcm: { l: "Big Chances Missed", k: "n", neg: 1, d: "Big chances not scored", v: (p) => t(p, "big_chances_missed") },
+  xgps: { l: "xG per Shot", k: "x", d: "Average xG of each shot", v: (p) => (t(p, "total_shots") ? t(p, "expected_goals_xg") / t(p, "total_shots") : null) },
+  ast: { l: "Assists", k: "n", d: "Assists", v: (p) => t(p, "assists") },
+  xa: { l: "xA", k: "d", d: "Expected assists (xA)", v: (p) => t(p, "expected_assists_xa") },
+  ga: { l: "G+A", k: "n", d: "Goals + assists", v: (p) => t(p, "goals") + t(p, "assists") },
+  xgxa: { l: "xG+xA", k: "d", d: "Expected goals + expected assists", v: (p) => t(p, "expected_goals_xg") + t(p, "expected_assists_xa") },
+  kp: { l: "Key Passes", k: "n", d: "Passes leading to a shot", v: (p) => t(p, "key_passes") },
+  bcc: { l: "Big Chances", k: "n", d: "Big chances created", v: (p) => t(p, "big_chances_created") },
+  tib: { l: "Box Touches", k: "n", d: "Touches in opposition box", v: (p) => t(p, "touches_in_opposition_box") },
+  fs: { l: "Fouls Won", k: "n", d: "Fouls suffered", v: (p) => t(p, "fouls_suffered") },
+  offs: { l: "Offsides", k: "n", neg: 1, d: "Times caught offside", v: (p) => t(p, "offsides") },
+  pas: { l: "Passes", k: "n", d: "Accurate passes", v: (p) => t(p, "accurate_passes_succ") },
+  pasa: { l: "Passes Att.", k: "n", d: "Passes attempted", v: (p) => t(p, "accurate_passes_att") },
+  pasp: { l: "Pass %", k: "r", d: "Pass accuracy", v: (p) => pct(t(p, "accurate_passes_succ"), t(p, "accurate_passes_att")) },
+  f3: { l: "Final Third Passes", k: "n", d: "Accurate passes in final third", v: (p) => t(p, "accurate_passes_in_final_third_succ") },
+  f3a: { l: "Final Third Att.", k: "n", d: "Final third passes attempted", v: (p) => t(p, "accurate_passes_in_final_third_att") },
+  f3p: { l: "Final Third %", k: "r", d: "Final third pass accuracy", v: (p) => pct(t(p, "accurate_passes_in_final_third_succ"), t(p, "accurate_passes_in_final_third_att")) },
+  lp: { l: "Long Passes", k: "n", d: "Accurate long passes", v: (p) => t(p, "accurate_long_passes_succ") },
+  lpa: { l: "Long Att.", k: "n", d: "Long passes attempted", v: (p) => t(p, "accurate_long_passes_att") },
+  lpp: { l: "Long %", k: "r", d: "Long pass accuracy", v: (p) => pct(t(p, "accurate_long_passes_succ"), t(p, "accurate_long_passes_att")) },
+  cr: { l: "Crosses", k: "n", d: "Accurate crosses", v: (p) => t(p, "accurate_crosses_succ") },
+  cra: { l: "Cross Att.", k: "n", d: "Crosses attempted", v: (p) => t(p, "accurate_crosses_att") },
+  crp: { l: "Cross %", k: "r", d: "Cross accuracy", v: (p) => pct(t(p, "accurate_crosses_succ"), t(p, "accurate_crosses_att")) },
+  tch: { l: "Touches", k: "n", d: "Total touches", v: (p) => t(p, "touches") },
+  dr: { l: "Dribbles", k: "n", d: "Successful dribbles", v: (p) => t(p, "successful_dribbles_succ") },
+  dra: { l: "Dribble Att.", k: "n", d: "Dribbles attempted", v: (p) => t(p, "successful_dribbles_att") },
+  drp: { l: "Dribble %", k: "r", d: "Dribble success rate", v: (p) => pct(t(p, "successful_dribbles_succ"), t(p, "successful_dribbles_att")) },
+  tkw: { l: "Tackles Won", k: "n", pa: "tackles_won_succ_padj90", d: "Tackles won", v: (p) => t(p, "tackles_won_succ") },
+  tk: { l: "Tackles", k: "n", d: "Tackles attempted", v: (p) => t(p, "tackles_won_att") },
+  tkp: { l: "Tackle %", k: "r", d: "Tackles won / tackles", v: (p) => pct(t(p, "tackles_won_succ"), t(p, "tackles_won_att")) },
+  int: { l: "Interceptions", k: "n", pa: "interceptions_padj90", d: "Passes intercepted", v: (p) => t(p, "interceptions") },
+  ti: { l: "Tkl Won + Int", k: "n", pa: ["tackles_won_succ_padj90", "interceptions_padj90"], d: "Tackles won + interceptions", v: (p) => t(p, "tackles_won_succ") + t(p, "interceptions") },
+  clr: { l: "Clearances", k: "n", pa: "clearances_padj90", d: "Clearances", v: (p) => t(p, "clearances") },
+  dw: { l: "Duels Won", k: "n", pa: "duels_won_succ_padj90", d: "Duels won", v: (p) => t(p, "duels_won_succ") },
+  du: { l: "Duels", k: "n", d: "Duels contested", v: (p) => t(p, "duels_won_att") },
+  dwp: { l: "Duels Won %", k: "r", d: "Duels won / duels", v: (p) => pct(t(p, "duels_won_succ"), t(p, "duels_won_att")) },
+  gw: { l: "Ground Duels Won", k: "n", pa: "ground_duels_won_succ_padj90", d: "Ground duels won", v: (p) => t(p, "ground_duels_won_succ") },
+  gwp: { l: "Ground Duels %", k: "r", d: "Ground duels won / ground duels", v: (p) => pct(t(p, "ground_duels_won_succ"), t(p, "ground_duels_won_att")) },
+  aw: { l: "Aerial Duels Won", k: "n", pa: "aerial_duels_won_succ_padj90", d: "Aerial duels won", v: (p) => t(p, "aerial_duels_won_succ") },
+  awp: { l: "Aerial Duels %", k: "r", d: "Aerial duels won / aerial duels", v: (p) => pct(t(p, "aerial_duels_won_succ"), t(p, "aerial_duels_won_att")) },
+  fc: { l: "Fouls", k: "n", neg: 1, d: "Fouls committed", v: (p) => t(p, "fouls_committed") },
+  els: { l: "Errors → Shot", k: "n", neg: 1, d: "Errors leading to a shot", v: (p) => t(p, "errors_leading_to_shot") },
+  elg: { l: "Errors → Goal", k: "n", neg: 1, d: "Errors leading to a goal", v: (p) => t(p, "errors_leading_to_goal") },
+  sv: { l: "Saves", k: "n", d: "Saves", v: (p) => t(p, "goalkeeper_saves") },
+  gc: { l: "Conceded", k: "n", neg: 1, d: "Goals conceded", v: (p) => t(p, "goals_conceded") },
+  svp: { l: "Save %", k: "r", d: "Saves / shots on target faced", v: (p) => pct(t(p, "goalkeeper_saves"), t(p, "goalkeeper_saves") + t(p, "goals_conceded")) },
+  xgf: { l: "xGOT Faced", k: "d", d: "xG on target faced", v: (p) => t(p, "xgot_faced") },
+  gp: { l: "Goals Prevented", k: "d", d: "xGOT faced minus goals conceded", v: (p) => t(p, "goals_prevented") },
+  pun: { l: "Punches", k: "n", d: "Punches", v: (p) => t(p, "punches") },
+  thr: { l: "Throws", k: "n", d: "Throws", v: (p) => t(p, "throws") },
+  swp: { l: "Sweeper Actions", k: "n", d: "Acting as sweeper", v: (p) => t(p, "act_as_sweeper") },
+  rat: { l: "Rating", k: "x", d: "Flashscore rating, minutes-weighted", v: (p) => p.rating },
+  yc: { l: "Yellow", k: "n", neg: 1, d: "Yellow cards", v: (p) => t(p, "yellow_cards") },
+  rc: { l: "Red", k: "n", neg: 1, d: "Red cards", v: (p) => t(p, "red_cards") },
+  og: { l: "Own Goals", k: "n", neg: 1, d: "Own goals", v: (p) => t(p, "own_goals") },
+};
+const CATS = {
+  Shooting: ["goals", "xg", "xgot", "shots", "sot", "sotp", "sib", "sibp", "head", "sob", "off", "blk", "bcm", "gmxg", "xgps"],
+  Creation: ["ast", "xa", "ga", "xgxa", "kp", "bcc", "tib", "fs", "offs"],
+  Passing: ["pas", "pasa", "pasp", "f3", "f3a", "f3p", "lp", "lpa", "lpp", "cr", "cra", "crp"],
+  Carrying: ["tch", "dr", "dra", "drp", "tib", "fs"],
+  "Active Defense": ["tkw", "tk", "tkp", "int", "ti", "clr", "dw", "du", "dwp", "gw", "gwp", "aw", "awp", "fc", "els", "elg"],
+  Goalkeeping: ["sv", "gc", "svp", "xgf", "gp", "pun", "thr", "swp", "pas", "pasp", "lp", "lpp"],
+  Global: ["rat", "goals", "ast", "xg", "xa", "tch", "pas", "tkw", "int", "yc", "rc", "og"],
+};
+const CATCOL = { Shooting: "var(--cat-1)", Creation: "var(--cat-2)", Passing: "var(--cat-3)", Carrying: "var(--cat-4)", "Active Defense": "var(--cat-5)", Goalkeeping: "var(--cat-6)", Global: "var(--cat-7)" };
+const CAT_OF = {}; // first category a stat appears in (not Global)
+for (const [c, ids] of Object.entries(CATS)) if (c !== "Global") for (const id of ids) CAT_OF[id] ??= c;
+CAT_OF.rat ??= "Global";
+// player card groups and default pizza stats
+// player card: every rankings stat, each once, under the first category it appears in (card order).
+// Outfield players skip Goalkeeping; goalkeepers lead with it.
+const cardGroups = (order) => {
+  const seen = new Set();
+  return order.map((c) => [c, CATS[c].filter((k) => !seen.has(k) && seen.add(k))]).filter(([, ids]) => ids.length);
+};
+const PROFILE = {
+  out: cardGroups(["Shooting", "Creation", "Passing", "Carrying", "Active Defense", "Global"]),
+  GK: cardGroups(["Goalkeeping", "Passing", "Carrying", "Active Defense", "Creation", "Shooting", "Global"]),
+};
+const PIZZA = { out: ["goals", "xg", "xgot", "shots", "sot", "ast", "xa", "kp", "bcc", "tib", "pas", "pasp", "f3", "cr", "dr", "drp", "tkw", "int", "clr", "dwp", "aw"], GK: ["sv", "svp", "gp", "xgf", "gc", "swp", "pun", "pas", "pasp", "lp", "lpp"] };
+
+// value of a stat for a player in a mode (total | p90 | padj)
+const val = (p, id, mode) => {
+  const s = S[id], raw = s.v(p);
+  if (raw == null || s.k === "r" || s.k === "x" || mode === "total") return raw;
+  if (mode === "padj" && s.pa) {
+    const ks = [].concat(s.pa);
+    if (ks.some((k) => p[k] == null)) return null;
+    return ks.reduce((a, k) => a + p[k], 0);
+  }
+  return p.minutes ? (raw / p.minutes) * 90 : null;
+};
+const fmt = (id, v, mode) => {
+  if (v == null || Number.isNaN(v)) return "–";
+  const s = S[id];
+  if (s.k === "r") return Math.round(v) + "%";
+  if (s.k === "n" && mode === "total") return String(Math.round(v));
+  return v.toFixed(2);
+};
+const unit = (id, mode) => (S[id].k === "r" || S[id].k === "x" ? "" : mode === "total" ? "" : mode === "padj" && S[id].pa ? "pAdj/90" : "/90");
+
+// percentiles per comparison group (GK/DEF/MID/FWD or ALL), per 90 (pAdj where it exists), pool = 450+ minutes
+const pctCache = new Map();
+const pool = (g) => P.filter((p) => inGroup(p, g) && p.minutes >= POOL_MIN);
+const pctMode = (id) => (S[id].pa ? "padj" : "p90");
+const poolVals = (g, id) => {
+  const key = g + "|" + id;
+  if (!pctCache.has(key)) pctCache.set(key, pool(g).map((q) => val(q, id, pctMode(id))).filter((v) => v != null).sort((a, b) => a - b));
+  return pctCache.get(key);
+};
+const pctl = (p, id, g = p.fg) => {
+  const arr = poolVals(g, id), v = val(p, id, pctMode(id));
+  if (v == null || !arr.length) return null;
+  let lo = 0, eq = 0;
+  for (const x of arr) { if (x < v) lo++; else if (x === v) eq++; }
+  const r = ((lo + eq / 2) / arr.length) * 100;
+  return Math.round(S[id].neg ? 100 - r : r);
+};
+// pill colour: red when low, grey at the median, blue when high
+const pillInk = (r) => (r == null ? "var(--text-2)" : r >= 65 ? "#fff" : "#0b0b0b"); // white only on the strong blues
+const pillBg = (r) => {
+  const mix = (a, b, f) => a.map((x, i) => Math.round(x + (b[i] - x) * f));
+  const c = r <= 50 ? mix([228, 76, 72], [180, 178, 172], r / 50) : mix([180, 178, 172], [57, 123, 229], (r - 50) / 50);
+  return `rgb(${c.join(",")})`;
+};
+
+// ---------- state ----------
+const st = {
+  league: "premier-league", view: "rankings", mode: "total", q: "", team: "", pos: "", mins: 0, cat: "Shooting", sort: "goals", dir: -1, shown: 100,
+  sel: null, cmp: "", pzStats: null,
+  sx: "xg", sy: "xa", sxn: "p90", syn: "p90", spos: "", steam: "", smins: 450, slab: 10, shl: "",
+  uq: "", uteam: "", upos: "", uleague: "", usort: "s", usel: null, umatch: 0,
+  ca: "", cb: "", cgrp: "", cstats: null,
+  fitW: [30, 40, 30], fitLvl: "", fitElig: "",
+  fpos: "", fteam: "", fmins: 450, conds: [{ s: "xg", n: "p90", min: "0.3", max: "" }, { s: "xa", n: "p90", min: "0.15", max: "" }], fsort: 0, fdir: -1,
+};
+const pid = (p) => p.short + "|" + p.team; // Flashscore short name: stable id
+const byId = (id) => P.find((p) => pid(p) === id);
+const label = (p) => `${p.player} · ${p.team} · ${p.minutes}'`;
+const initials = (n) => n.replace(/[^A-Za-zÀ-ž ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const appsHtml = (p) => (p.starts == null || p.starts === "" ? String(p.apps) : `${p.apps}<span class="dim">/${p.starts}</span>`);
+const setSeg = (el, attr, v) => el.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === v)));
+const toast = (m) => { const e = $("toast"); e.textContent = m; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2000); };
+const statOpts = (sel, skip = []) => Object.entries(CATS).map(([c, ids]) => `<optgroup label="${c}">${ids.filter((k) => !skip.includes(k) && CAT_OF[k] === c || (c === "Global" && k === "rat")).map((k) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(S[k].l)}</option>`).join("")}</optgroup>`).join("");
+const posOpts = (sel) => {
+  const o = (v) => `<option value="${v}"${v === sel ? " selected" : ""}>${v ? GNAME[v] : "All positions"}</option>`;
+  return o("") + `<optgroup label="Groups">${["GK", "DEF", "MID", "FWD"].map(o).join("")}</optgroup><optgroup label="Exact positions">${["CB", "FB", "ODF", "MF", "AM", "W", "ST"].map(o).join("")}</optgroup>`;
+};
+
+// ---------- rankings ----------
+const filtered = () => {
+  const q = st.q.trim().toLowerCase();
+  return P.filter((p) => (!st.team || p.team === st.team) && (!st.pos || p.g === st.pos) && p.minutes >= st.mins && (!q || p.player.toLowerCase().includes(q) || p.short.toLowerCase().includes(q)));
+};
+const sortRows = (rows) => {
+  const get = (p) => (st.sort === "apps" ? p.apps : st.sort === "min" ? p.minutes : val(p, st.sort, st.mode));
+  return rows.map((p) => [p, get(p)]).sort((a, b) => (a[1] == null) - (b[1] == null) || (b[1] - a[1]) * -st.dir || b[0].minutes - a[0].minutes).map((x) => x[0]);
+};
+const renderRankings = () => {
+  $("cats").innerHTML = Object.keys(CATS).map((c) => `<button data-c="${c}" aria-pressed="${c === st.cat}">${c}</button>`).join("");
+  const cols = CATS[st.cat];
+  if (!cols.includes(st.sort) && st.sort !== "apps" && st.sort !== "min") st.sort = cols[0];
+  const rows = sortRows(filtered());
+  const hd = (k, txt, title) => `<th data-s="${k}" class="${st.sort === k ? "sorted" : ""}" title="${esc(title ?? txt)}">${esc(txt)}${st.sort === k ? `<span class="arrow">${st.dir < 0 ? "▼" : "▲"}</span>` : ""}</th>`;
+  const padj = (k) => st.mode === "padj" && S[k].pa;
+  const head = `<thead><tr><th class="l frz f0">#</th><th class="l frz f1">Player</th><th class="l frz f2">Team</th>${hd("apps", "Apps", "Appearances/starts")}${hd("min", "Min", "Minutes")}${cols.map((k) => hd(k, S[k].l + (padj(k) ? "*" : ""), S[k].l + (padj(k) ? " (possession-adjusted per 90)" : ""))).join("")}</tr></thead>`;
+  const sc = (k) => (st.sort === k ? ' class="sortcol"' : "");
+  const body = rows.slice(0, st.shown).map((p, i) => `<tr data-id="${esc(pid(p))}"><td class="l frz f0">${i + 1}</td><td class="l frz f1"><span class="pname">${esc(p.player)}</span><span class="ppos">${esc(p.position)}</span></td><td class="l frz f2 dim">${esc(p.team)}</td><td${sc("apps")}>${appsHtml(p)}</td><td${sc("min")}>${p.minutes}</td>${cols.map((k) => `<td${sc(k)}>${fmt(k, val(p, k, st.mode), st.mode)}</td>`).join("")}</tr>`).join("");
+  $("tbl").innerHTML = head + `<tbody>${body || `<tr><td class="empty" colspan="${cols.length + 5}">No players match these filters.</td></tr>`}</tbody>`;
+  const modeTxt = { total: "Season totals", p90: "Per 90 minutes", padj: "Per 90; columns marked * are possession-adjusted" }[st.mode];
+  const startsKnown = P.some((p) => p.starts != null && p.starts !== "");
+  $("sum").textContent = `${rows.length} players · ${modeTxt}.${startsKnown ? " Apps shown as appearances/starts." : ""} Click a column to sort, a player to open the card.`;
+  $("more").hidden = rows.length <= st.shown;
+};
+const csvRows = () => {
+  const cols = CATS[st.cat];
+  const q = (s) => (/[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s);
+  const lines = [["Player", "Position", "Team", "Apps", "Starts", "Min", ...cols.map((k) => S[k].l)].map(q).join(",")];
+  for (const p of sortRows(filtered())) lines.push([p.player, p.position, p.team, p.apps, p.starts ?? "", p.minutes, ...cols.map((k) => fmt(k, val(p, k, st.mode), st.mode).replace("–", ""))].map((x) => q(String(x))).join(","));
+  return lines;
+};
+
+// ---------- player picker (card + pizza) ----------
+const pickedPlayer = () => byId(st.sel) ?? P[0];
+const cmpGroup = (p) => st.cmp || p.fg;
+const renderPicker = (box) => {
+  const p = pickedPlayer();
+  const f = box.dataset.for, team = box.dataset.team ?? "", pos = box.dataset.pos ?? "";
+  const list = P.filter((q) => (!team || q.team === team) && inGroup(q, pos)).sort((a, b) => b.minutes - a.minutes);
+  box.innerHTML = `<input type="search" class="pk-q" id="${f}-q" list="names" placeholder="Search a player…" aria-label="Search a player" style="width:320px" value="${esc(label(p))}">
+    <span class="or">or</span>
+    <select class="pk-team" id="${f}-team" aria-label="Team"><option value="">All teams</option>${[...new Set(P.map((q) => q.team))].sort().map((tm) => `<option${tm === team ? " selected" : ""}>${esc(tm)}</option>`).join("")}</select>
+    <select class="pk-pos" id="${f}-pos" aria-label="Positions" style="width:195px">${posOpts(pos)}</select>
+    <select class="pk-player" id="${f}-player" aria-label="Player" style="width:273px"><option value="">${list.length} players…</option>${list.map((q) => `<option value="${esc(pid(q))}"${pid(q) === st.sel ? " selected" : ""}>${esc(q.player)} · ${esc(q.position)} · ${q.minutes}'</option>`).join("")}</select>`;
+};
+const cmpOpts = (p) => ["", "GK", "DEF", "MID", "FWD", "ALL"].filter((g) => g !== p.fg).map((g) => `<option value="${g}"${g === st.cmp ? " selected" : ""}>${GNAME[g || p.fg]}</option>`).join("");
+
+// ---------- player card ----------
+const profile = (p) => (p.g === "GK" ? PROFILE.GK : PROFILE.out);
+const renderCard = () => {
+  const p = pickedPlayer(), g = cmpGroup(p), n = pool(g).length;
+  renderPicker(document.querySelector('.picker[data-for="card"]'));
+  $("ccmp").innerHTML = cmpOpts(p);
+  const groups = profile(p).map(([name, ids]) => `<div class="cat-h"><i style="background:${CATCOL[name]}"></i>${esc(name)}</div>` + ids.map((id) => {
+    const r = pctl(p, id, g), m = pctMode(id), v = val(p, id, m), u = unit(id, m);
+    return `<div class="srow"><div class="sl">${esc(S[id].l)}${S[id].d ? `<small>${esc(S[id].d)}</small>` : ""}</div><div class="sv">${fmt(id, v, m)}${u ? `<small>${u}</small>` : ""}</div><div><span class="pill" style="background:${r == null ? "var(--chip)" : pillBg(r)};color:${pillInk(r)}">${r ?? "–"}</span></div><svg class="strip" data-s="${id}" aria-label="${esc(S[id].l)} compared with ${GONE[g]}"></svg></div>`;
+  }).join("")).join("");
+  $("cardbody").innerHTML = `<div class="card-head"><div class="ph">${esc(initials(p.player))}</div><div><h2>${esc(p.player)}</h2><div class="facts"><span><b>${esc(p.team)}</b></span><span>${esc(p.position)} <span class="dim">(${GNAME[p.fg]})</span></span><span>Rating <b>${fmt("rat", p.rating)}</b></span></div></div>
+    <div class="kpis"><div class="kpi"><b>${p.minutes}</b><span>Minutes</span></div><div class="kpi"><b>${p.starts == null || p.starts === "" ? p.apps : `${p.apps}<small>/${p.starts}</small>`}</b><span>Apps${p.starts == null || p.starts === "" ? "" : " / starts"}</span></div><div class="kpi"><b>${Math.round(t(p, "goals"))} / ${Math.round(t(p, "assists"))}</b><span>Goals / assists</span></div></div></div>
+    <div class="warnline">Percentiles vs <b>${n}</b> ${GONE[g]} with ≥ ${POOL_MIN} minutes. Grey dots are the peers (one dot per two players), the vertical tick is the peer median.${p.minutes < POOL_MIN ? ` This player has under ${POOL_MIN} minutes, so treat the numbers with care.` : ""}</div>${groups}`;
+  drawStrips();
+};
+// dot strip: peers as grey dots (two players per dot, scattered up and down), the median as a tick, this player as a big dot
+const drawStrips = () => {
+  const p = pickedPlayer(), g = cmpGroup(p);
+  for (const svg of document.querySelectorAll("#cardbody .strip")) {
+    const id = svg.dataset.s, W = svg.clientWidth, H = 26, mid = 13, pad = 8;
+    if (!W) continue;
+    const arr = poolVals(g, id), v = val(p, id, pctMode(id));
+    if (!arr.length) { svg.innerHTML = ""; continue; }
+    const lo = Math.min(arr[0], v ?? arr[0]), hi = Math.max(arr[arr.length - 1], v ?? lo), X = (x) => pad + ((x - lo) / (hi - lo || 1)) * (W - 2 * pad);
+    const med = arr[Math.floor(arr.length / 2)], r = pctl(p, id, g);
+    const dots = [];
+    for (let i = 0; i < arr.length; i += 2) dots.push(i + 1 < arr.length ? (arr[i] + arr[i + 1]) / 2 : arr[i]);
+    const rnd = (n) => { const x = Math.sin(n * 12.9898 + id.length * 78.233 + id.charCodeAt(0) * 3.7) * 43758.5453; return x - Math.floor(x); };
+    let out = `<line x1="${pad}" x2="${W - pad}" y1="${mid}" y2="${mid}" stroke="var(--line)"/><line x1="${X(med)}" x2="${X(med)}" y1="3" y2="23" stroke="var(--axis)" stroke-width="1.5"/>`;
+    out += dots.map((x, i) => `<circle cx="${X(x).toFixed(1)}" cy="${(3 + rnd(i) * 20).toFixed(1)}" r="2.6" fill="var(--dot)" fill-opacity=".6"/>`).join("");
+    if (v != null) out += `<circle cx="${X(v)}" cy="${mid}" r="6" fill="${r == null ? "var(--dot)" : pillBg(r)}" stroke="var(--panel)" stroke-width="2"><title>${esc(p.player)}: ${fmt(id, v, pctMode(id))}</title></circle>`;
+    svg.innerHTML = out;
+  }
+};
+
+// ---------- pizza ----------
+const pzStats = (p) => st.pzStats ?? (p.g === "GK" ? PIZZA.GK : PIZZA.out);
+const renderPizza = () => {
+  const p = pickedPlayer(), g = cmpGroup(p), ids = pzStats(p);
+  renderPicker(document.querySelector('.picker[data-for="pizza"]'));
+  $("pcmp").innerHTML = cmpOpts(p);
+  const cats = [...new Set(ids.map((id) => CAT_OF[id]))];
+  $("pzhead").innerHTML = `<div class="pz-head"><div class="ph">${esc(initials(p.player))}</div><div><h2>${esc(p.player)}</h2><div class="sub">${esc(p.team)} · ${esc(p.position)} · ${p.minutes} min · percentiles vs ${pool(g).length} ${GONE[g]} (≥ ${POOL_MIN} min)</div></div></div><div class="legend">${cats.map((c) => `<span><i style="background:${CATCOL[c]}"></i>${c}</span>`).join("")}</div>`;
+  $("pzlisth").textContent = `Stats · ${GNAME[g]}`;
+  $("pzlist").innerHTML = ids.map((id, i) => `<div class="si"><i style="background:${CATCOL[CAT_OF[id]]}"></i><span>${esc(S[id].l)}</span><span class="faint" style="font-size:12.5px">${S[id].k === "r" ? "%" : S[id].pa ? "pAdj per 90" : "Per 90"}</span><button class="iconbtn" data-rm="${i}" title="Remove" aria-label="Remove ${esc(S[id].l)}">×</button></div>`).join("");
+  $("pzadd").innerHTML = `<option value="">+ Add a stat…</option>` + statOpts("", ids);
+  drawPizza();
+};
+const drawPizza = () => {
+  const p = pickedPlayer(), g = cmpGroup(p), ids = pzStats(p), svg = $("pz");
+  const W = svg.clientWidth || 700, S0 = Math.min(W, 720), cx = W / 2, cy = S0 / 2, R = S0 / 2 - 110, r0 = R * 0.16;
+  svg.setAttribute("viewBox", `0 0 ${W} ${S0}`); svg.setAttribute("height", S0);
+  const n = ids.length, a = (i) => (i / n) * 2 * Math.PI - Math.PI / 2, gap = 0.012;
+  const arc = (rr, a0, a1) => { const big = a1 - a0 > Math.PI ? 1 : 0; return `M${cx + r0 * Math.cos(a0)},${cy + r0 * Math.sin(a0)} L${cx + rr * Math.cos(a0)},${cy + rr * Math.sin(a0)} A${rr},${rr} 0 ${big} 1 ${cx + rr * Math.cos(a1)},${cy + rr * Math.sin(a1)} L${cx + r0 * Math.cos(a1)},${cy + r0 * Math.sin(a1)} A${r0},${r0} 0 ${big} 0 ${cx + r0 * Math.cos(a0)},${cy + r0 * Math.sin(a0)}Z`; };
+  let out = "";
+  ids.forEach((id, i) => { const c = CATCOL[CAT_OF[id]]; out += `<path d="${arc(R, a(i) + gap, a(i + 1) - gap)}" fill="${c}" fill-opacity=".09"/>`; });
+  for (const q of [25, 50, 75]) out += `<circle cx="${cx}" cy="${cy}" r="${r0 + (R - r0) * q / 100}" fill="none" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+  ids.forEach((id, i) => {
+    const c = CATCOL[CAT_OF[id]], r = pctl(p, id, g), rr = r0 + (R - r0) * (r ?? 0) / 100, am = (a(i) + a(i + 1)) / 2;
+    out += `<path d="${arc(rr, a(i) + gap, a(i + 1) - gap)}" fill="${c}"><title>${esc(S[id].l)}: ${r ?? "–"}th percentile</title></path>`;
+    if (r != null) { const br = Math.max(rr - 14, r0 + 14); out += `<circle cx="${cx + br * Math.cos(am)}" cy="${cy + br * Math.sin(am)}" r="13" fill="var(--panel)" stroke="${c}" stroke-width="2"/><text x="${cx + br * Math.cos(am)}" y="${cy + br * Math.sin(am) + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)">${r}</text>`; }
+    const lr = R + 22, lx = cx + lr * Math.cos(am), ly = cy + lr * Math.sin(am), anc = Math.abs(Math.cos(am)) < 0.1 ? "middle" : Math.cos(am) > 0 ? "start" : "end";
+    const m = pctMode(id), v = val(p, id, m), u = unit(id, m);
+    out += `<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="15" font-weight="500" fill="var(--text)">${esc(S[id].l)}</text><text x="${lx}" y="${ly + 16}" text-anchor="${anc}" font-size="13" fill="var(--muted)">${fmt(id, v, m)}${u ? " " + u : ""}</text>`;
+  });
+  out += `<circle cx="${cx}" cy="${cy}" r="${r0}" fill="var(--panel)"/>`;
+  svg.innerHTML = out;
+};
+
+// ---------- scatter ----------
+const STAT_IDS = Object.keys(S);
+const renderScatter = () => {
+  const svg = $("sc"), W = svg.clientWidth || 900, H = Math.max(360, Math.min(560, W * 0.5)), m = { l: 56, r: 24, t: 16, b: 46 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const xm = S[st.sx].pa && st.sxn === "p90" ? "p90" : st.sxn, ym = st.syn;
+  const pts = P.filter((p) => p.minutes >= st.smins && inGroup(p, st.spos) && (!st.steam || p.team === st.steam)).map((p) => ({ p, x: val(p, st.sx, xm), y: val(p, st.sy, ym) })).filter((d) => d.x != null && d.y != null);
+  const scl = (n) => (n === "p90" ? "Per 90" : "Total");
+  $("ssum").textContent = `${pts.length} players · ${st.spos ? GONE[st.spos] : "all positions"} · ${st.steam || "all teams"} · ≥ ${st.smins} min. Dashed lines are the medians. Hover a dot for values, click it to open the player card.`;
+  if (!pts.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--text-2)">No players match these filters.</text>`; return; }
+  const ext = (k) => { const vs = pts.map((d) => d[k]); let lo = Math.min(...vs), hi = Math.max(...vs); if (lo >= 0) lo = 0; if (lo === hi) hi = lo + 1; return [lo, hi + (hi - lo) * 0.04]; };
+  const [x0, x1] = ext("x"), [y0, y1] = ext("y");
+  const X = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r), Y = (v) => H - m.b - ((v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const med = (k) => { const s = pts.map((d) => d[k]).sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+  const nice = (v) => (Math.abs(v) >= 10 ? Math.round(v) : +v.toFixed(2));
+  let out = `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="none" stroke="var(--line)"/>`;
+  for (let i = 0; i <= 4; i++) {
+    const xv = x0 + ((x1 - x0) * i) / 4, yv = y0 + ((y1 - y0) * i) / 4;
+    out += `<line x1="${X(xv)}" x2="${X(xv)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><text x="${X(xv)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="var(--muted)">${nice(xv)}</text>`;
+    out += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(yv) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${nice(yv)}</text>`;
+  }
+  const mx = med("x"), my = med("y");
+  out += `<line x1="${X(mx)}" x2="${X(mx)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-dasharray="4 4"/><line x1="${m.l}" x2="${W - m.r}" y1="${Y(my)}" y2="${Y(my)}" stroke="var(--axis)" stroke-dasharray="4 4"/><text x="${W - m.r - 4}" y="${Y(my) - 5}" text-anchor="end" font-size="11" fill="var(--muted)">median</text>`;
+  out += `<text x="${(W + m.l) / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--text-2)">${esc(S[st.sx].l)} · ${scl(st.sxn)} →</text><text transform="translate(16 ${(H - m.b + m.t) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-2)">${esc(S[st.sy].l)} · ${scl(st.syn)} →</text>`;
+  const rank = (k) => new Map([...pts].sort((a, b) => b[k] - a[k]).map((d, i) => [d, i]));
+  const rx = rank("x"), ry = rank("y");
+  const top = new Set([...pts].sort((a, b) => rx.get(a) + ry.get(a) - (rx.get(b) + ry.get(b))).slice(0, st.slab));
+  const hl = st.shl.trim().toLowerCase(), hit = (d) => hl && (label(d.p).toLowerCase() === hl || d.p.player.toLowerCase().includes(hl));
+  for (const d of pts) if (!hit(d)) out += `<circle class="dot" data-id="${esc(pid(d.p))}" cx="${X(d.x).toFixed(1)}" cy="${Y(d.y).toFixed(1)}" r="3.6" fill="var(--accent)" fill-opacity=".75"><title>${esc(d.p.player)} (${esc(d.p.team)}): ${fmt(st.sx, d.x, st.sxn)}, ${fmt(st.sy, d.y, st.syn)}</title></circle>`;
+  const placed = [], lab = (d, cls) => {
+    const right = X(d.x) < W - 150, w = d.p.player.length * 6.6 + 4, x = right ? X(d.x) + 8 : X(d.x) - 8 - w;
+    let y = Y(d.y) + 4;
+    for (const dy of [0, 13, -13, 26, -26]) if (!placed.some((b) => Math.abs(b.y - (y + dy)) < 12 && x < b.x + b.w && b.x < x + w)) { y += dy; break; }
+    placed.push({ x, y, w });
+    return `<text x="${right ? x : x + w}" y="${y}" text-anchor="${right ? "start" : "end"}" font-size="11.5" ${cls}>${esc(d.p.player)}</text>`;
+  };
+  for (const d of pts.filter(hit)) out += `<circle class="dot" data-id="${esc(pid(d.p))}" cx="${X(d.x)}" cy="${Y(d.y)}" r="6" fill="var(--hl)"><title>${esc(d.p.player)}: ${fmt(st.sx, d.x, st.sxn)}, ${fmt(st.sy, d.y, st.syn)}</title></circle>` + lab(d, 'font-weight="700" fill="var(--hl)"');
+  for (const d of top) if (!hit(d)) out += lab(d, 'fill="var(--text)"');
+  svg.innerHTML = out;
+};
+
+// ---------- stat filter ----------
+const condMode = (c) => (c.n === "total" ? "total" : pctMode(c.s));
+const renderConds = () => {
+  const base = P.filter((p) => p.minutes >= st.fmins);
+  $("conds").innerHTML = st.conds.map((c, i) => {
+    const vs = base.map((p) => val(p, c.s, condMode(c))).filter((v) => v != null).sort((a, b) => a - b);
+    const hint = vs.length ? `range ${fmt(c.s, vs[0], condMode(c)).replace("%", "")} – ${fmt(c.s, vs[vs.length - 1], condMode(c)).replace("%", "")} · median ${fmt(c.s, vs[Math.floor(vs.length / 2)], condMode(c)).replace("%", "")}` : "";
+    return `<div class="cond" data-i="${i}"><select id="c-s-${i}" aria-label="Stat" style="width:200px">${statOpts(c.s)}</select><select id="c-n-${i}" aria-label="Scale" style="width:130px"><option value="p90"${c.n === "p90" ? " selected" : ""}>${S[c.s].k === "r" ? "%" : S[c.s].pa ? "pAdj per 90" : "Per 90"}</option><option value="total"${c.n === "total" ? " selected" : ""}>Total</option></select><input type="number" id="c-min-${i}" step="any" placeholder="min" value="${esc(c.min)}" aria-label="Minimum"><input type="number" id="c-max-${i}" step="any" placeholder="max" value="${esc(c.max)}" aria-label="Maximum"><span class="hint">${hint}</span><button class="iconbtn" data-del="${i}" title="Remove" aria-label="Remove condition">×</button></div>`;
+  }).join("") || `<div class="dim">No conditions: every player who matches the filters above is listed.</div>`;
+};
+const renderFilter = () => {
+  const ok = (v, lo, hi) => v != null && (lo === "" || v >= +lo) && (hi === "" || v <= +hi);
+  const rows = P.filter((p) => p.minutes >= st.fmins && inGroup(p, st.fpos) && (!st.fteam || p.team === st.fteam) && st.conds.every((c) => (c.min === "" && c.max === "") || ok(val(p, c.s, condMode(c)), c.min, c.max)));
+  const k = Math.min(st.fsort, st.conds.length);
+  const key = (p) => (k === 0 && !st.conds.length ? p.minutes : k < st.conds.length ? val(p, st.conds[k].s, condMode(st.conds[k])) : p.minutes);
+  rows.sort((a, b) => ((key(b) ?? -1e9) - (key(a) ?? -1e9)) * -st.fdir);
+  $("fsum").textContent = `${rows.length} player${rows.length === 1 ? "" : "s"} meet the criteria. Click a column to sort, a player to open the card.`;
+  const arrow = (i) => (st.fsort === i ? `<span class="arrow">${st.fdir < 0 ? "▼" : "▲"}</span>` : "");
+  $("ftbl").innerHTML = `<thead><tr><th class="l">Player</th><th class="l">Team</th><th class="l">Position</th><th data-f="${st.conds.length}" class="${st.fsort === st.conds.length ? "sorted" : ""}">Min${arrow(st.conds.length)}</th>${st.conds.map((c, i) => `<th data-f="${i}" class="${st.fsort === i ? "sorted" : ""}">${esc(S[c.s].l)}${arrow(i)}<small>${c.n === "total" ? "Total" : S[c.s].k === "r" ? "%" : S[c.s].pa ? "pAdj per 90" : "Per 90"}</small></th>`).join("")}</tr></thead><tbody>${rows.slice(0, 300).map((p) => `<tr data-id="${esc(pid(p))}"><td class="l"><span class="pname">${esc(p.player)}</span></td><td class="l dim">${esc(p.team)}</td><td class="l dim">${esc(p.position)}</td><td${st.fsort === st.conds.length ? ' class="sortcol"' : ""}>${p.minutes}</td>${st.conds.map((c, i) => `<td${st.fsort === i ? ' class="sortcol"' : ""}>${fmt(c.s, val(p, c.s, condMode(c)), condMode(c))}</td>`).join("")}</tr>`).join("") || `<tr><td class="empty" colspan="${4 + st.conds.length}">No players meet every condition.</td></tr>`}</tbody>`;
+};
+
+// ---------- U17 matches ----------
+let U = null; // u17.json: U17 World Cup players, their percentiles and their 3 closest senior matches
+const uid = (u) => `${u.n}|${u.t}|${u.p}|${u.m}`;
+const pillHtml = (r) => (r == null ? `<span class="pill" style="background:var(--chip);color:var(--text-2)">–</span>` : `<span class="pill" style="background:${pillBg(r)};color:${pillInk(r)}">${r}</span>`);
+const uMatches = (u) => (st.uleague ? u.mt.filter((x) => x.l === st.uleague) : u.mt);
+// two-player pizza: each stat a slice, split in two - U17 player on the left half (blue), senior match on the right (orange)
+const PZ_SHORT = { "Final-third passes": "F3 passes", "Final-third pass accuracy %": "F3 pass %", "Accurate long passes": "Long passes", "Long pass accuracy %": "Long pass %",
+  "Touches in opp. box": "Box touches", "Big chances created": "Big chances", "Accurate passes": "Passes", "Pass accuracy %": "Pass %", "Accurate crosses": "Crosses",
+  "Successful dribbles": "Dribbles", "Dribble success %": "Dribble %", "Aerial duels won": "Aerials won", "Aerial win %": "Aerial %", "Ground duels won": "Ground duels",
+  "Ground duel win %": "Ground duel %", "Tackle success %": "Tackle %", "Shots on target": "On target", "Goals prevented (GK)": "Goals prevented", "Saves (GK)": "Saves" };
+const drawU17Pizza = (svg, u, x, stats) => {
+  const n = stats.length, big = n > 16, W = big ? 860 : 640, H = big ? 840 : 600, cx = W / 2, cy = H / 2, R = big ? 245 : 190, r0 = 30;
+  const f1 = big ? 12 : 13, f2 = big ? 11.5 : 12.5, lh = big ? 14 : 15;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const a = (i) => (i / n) * 2 * Math.PI - Math.PI / 2, gap = 0.012;
+  const arc = (rr, a0, a1) => { const big = a1 - a0 > Math.PI ? 1 : 0; return `M${cx + r0 * Math.cos(a0)},${cy + r0 * Math.sin(a0)} L${cx + rr * Math.cos(a0)},${cy + rr * Math.sin(a0)} A${rr},${rr} 0 ${big} 1 ${cx + rr * Math.cos(a1)},${cy + rr * Math.sin(a1)} L${cx + r0 * Math.cos(a1)},${cy + r0 * Math.sin(a1)} A${r0},${r0} 0 ${big} 0 ${cx + r0 * Math.cos(a0)},${cy + r0 * Math.sin(a0)}Z`; };
+  const rad = (pc) => r0 + ((R - r0) * (pc ?? 0)) / 100;
+  let out = "";
+  stats.forEach((_, i) => (out += `<path d="${arc(R, a(i) + gap, a(i + 1) - gap)}" fill="var(--text)" fill-opacity=".05"/>`));
+  for (const q of [25, 50, 75]) out += `<circle cx="${cx}" cy="${cy}" r="${rad(q)}" fill="none" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+  stats.forEach(([key, label], i) => {
+    const a0 = a(i) + gap, a1 = a(i + 1) - gap, mid = (a0 + a1) / 2, pa = u.pc[key], pb = x.pc[key];
+    out += `<path d="${arc(rad(pa), a0, mid - gap / 2)}" fill="var(--accent)"><title>${esc(u.n)} — ${esc(label)}: ${pa ?? "–"}</title></path>`;
+    out += `<path d="${arc(rad(pb), mid + gap / 2, a1)}" fill="var(--hl)"><title>${esc(x.n)} — ${esc(label)}: ${pb ?? "–"}</title></path>`;
+    // many slices: labels near the top and bottom take turns at two distances so neighbours don't overlap; top labels sit above their point
+    const vert = big && Math.abs(Math.sin(mid)) > 0.8, lr = R + 18 + (vert && i % 2 ? 42 : 0);
+    const lx = cx + lr * Math.cos(mid), ly = cy + lr * Math.sin(mid) - (big && Math.sin(mid) < -0.3 ? lh : 0), anc = Math.abs(Math.cos(mid)) < (big ? 0.06 : 0.15) ? "middle" : Math.cos(mid) > 0 ? "start" : "end";
+    const close = pa != null && pb != null && Math.abs(pa - pb) <= 10;
+    out += `<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="${f1}" font-weight="${u.so?.includes(key) ? 600 : 400}" fill="var(--text)">${esc(big ? label.replace(/^(.*?)( \*)?$/, (m, l, star) => (PZ_SHORT[l] ?? l) + (star ?? "")) : label)}${close ? " ≈" : ""}</text>`
+      + `<text x="${lx}" y="${ly + lh}" text-anchor="${anc}" font-size="${f2}" font-weight="600"><tspan fill="var(--accent)">${pa ?? "–"}</tspan><tspan fill="var(--muted)" font-weight="400"> vs </tspan><tspan fill="var(--hl)">${pb ?? "–"}</tspan></text>`;
+  });
+  out += `<circle cx="${cx}" cy="${cy}" r="${r0}" fill="var(--panel)"/>`;
+  svg.innerHTML = out;
+};
+const renderU17 = () => {
+  if (!U) { $("usum").textContent = "Could not load u17.json."; $("utbl").innerHTML = ""; return; }
+  const q = st.uq.trim().toLowerCase();
+  const rows = U.players.filter((u) => (!st.upos || u.f === st.upos) && (!st.uteam || u.t === st.uteam) && (!st.uleague || uMatches(u).length)
+    && (!q || u.n.toLowerCase().includes(q) || u.mt.some((x) => (x.n + " " + x.c).toLowerCase().includes(q))));
+  rows.sort((a, b) => (st.usort === "m" ? b.m - a.m : st.usort === "sim" ? (uMatches(b)[0]?.sim ?? 0) - (uMatches(a)[0]?.sim ?? 0) : b.s - a.s));
+  const lab = (g, k) => U.stats[g].find((x) => x[0] === k)?.[1] ?? k;
+  $("usum").innerHTML = `${rows.length} U17 players with ${U.minU17}+ minutes, matched against ${U.seniorPlayers.toLocaleString()} senior players with ${U.minSenior}+ minutes in the same exact position. Percentiles average the raw (per 90) and team-relative (share of his team) views; standout = top ${100 - U.standout}% of his position at the tournament; similarity = 100 − average percentile gap. Click a player to compare the stats.`
+    + (st.uleague ? ` Showing only matches from ${esc(st.uleague)} (of each player's 3 closest).` : "");
+  const th = (k, t, cls = "") => `<th data-us="${k}" class="${cls} ${st.usort === k ? "sorted" : ""}">${t}${st.usort === k ? '<span class="arrow">▼</span>' : ""}</th>`;
+  $("utbl").innerHTML = `<thead><tr><th class="l">U17 player</th><th class="l">Position</th>${th("m", "Min")}${th("s", "Standout")}<th class="l">Stands out in (percentile)</th>${th("sim", "Closest senior matches (similarity)", "l")}</tr></thead><tbody>${rows.slice(0, 400).map((u) => `<tr data-u="${esc(uid(u))}" aria-selected="${st.usel === uid(u)}"><td class="l"><span class="pname">${esc(u.n)}</span><span class="dim">${esc(u.t)}</span></td><td class="l dim">${esc(u.p)}</td><td${st.usort === "m" ? ' class="sortcol"' : ""}>${u.m}</td><td${st.usort === "s" ? ' class="sortcol"' : ""}>${pillHtml(Math.round(u.s))}</td><td class="wcell">${u.so.map((k) => `<span class="chip">${esc(lab(u.g, k))}<b>${u.pc[k]}</b></span>`).join("") || '<span class="dim">–</span>'}</td><td class="wcell">${uMatches(u).map((x) => `<div class="mrow"><span class="sim">${Math.round(x.sim)}</span>${esc(x.n)} <span class="dim">· ${esc(x.c)} · ${esc(x.l)}</span></div>`).join("")}</td></tr>`).join("") || `<tr><td class="empty" colspan="6">No U17 players match these filters.</td></tr>`}</tbody>`;
+  const u = st.usel && U.players.find((x) => uid(x) === st.usel);
+  $("udetail").hidden = !u;
+  if (u) {
+    const ms = u.mt, k = Math.min(st.umatch, ms.length - 1), x = ms[k], stats = U.stats[u.g];
+    const pairs = stats.filter(([key]) => u.pc[key] != null && x.pc[key] != null).map(([key, l]) => ({ l, a: u.pc[key], b: x.pc[key], gap: Math.abs(u.pc[key] - x.pc[key]) }));
+    const alike = [...pairs].sort((p, q) => p.gap - q.gap || q.a + q.b - p.a - p.b).filter((p) => p.gap <= 10).slice(0, 4);
+    const apart = [...pairs].sort((p, q) => q.gap - p.gap).filter((p) => p.gap >= 20).slice(0, 4);
+    const li = (p) => `<li>${esc(p.l)} <span class="dim">— <b style="color:var(--accent)">${p.a}</b> vs <b style="color:var(--hl)">${p.b}</b></span></li>`;
+    $("udetail").innerHTML = `<h3>${esc(u.n)} <span class="dim">— ${esc(u.t)} · ${esc(u.p)} · ${u.m}' · percentiles within his position</span></h3>`
+      + `<div class="ctrl" style="padding:0 0 10px"><span class="faint">Compare with</span><div class="seg" id="umatch">${ms.map((m, i) => `<button data-k="${i}" aria-pressed="${i === k}">${esc(m.n)} <span class="dim">${Math.round(m.sim)}</span></button>`).join("")}</div><button id="uopen" title="Open this pair in the Compare tab, where you can swap either player for anyone">Open in Compare →</button></div>`
+      + `<div class="ucmp"><div><div class="legend" style="margin:0 0 6px"><span><i style="background:var(--accent)"></i>${esc(u.n)} (${esc(u.t)}, U17)</span><span><i style="background:var(--hl)"></i>${esc(x.n)} (${esc(x.c)}, ${esc(x.l)}, ${x.m}')</span></div><svg id="upz" viewBox="0 0 640 600" role="img" aria-label="Pizza chart comparing ${esc(u.n)} with ${esc(x.n)}"></svg></div>`
+      + `<div class="uwhy"><p class="sub" style="margin:0 0 12px">Similarity <b style="color:var(--text)">${Math.round(x.sim)}</b> = 100 minus the average percentile gap across these ${pairs.length} stats (his standout stats count double).</p><h4>Most alike</h4><ul>${alike.map(li).join("") || '<li class="dim">No stat within 10 points.</li>'}</ul><h4>Biggest differences</h4><ul>${apart.map(li).join("") || '<li class="dim">No gap of 20+ points.</li>'}</ul></div></div>`
+      + `<div class="wrap" style="margin:0"><table><thead><tr><th class="l">Stat</th><th>${esc(u.n)}</th>${ms.map((x) => `<th>${esc(x.n)}<small>${esc(x.c)} · ${Math.round(x.sim)}</small></th>`).join("")}</tr></thead><tbody>${U.stats[u.g].map(([k, l]) => `<tr><td class="l">${u.so.includes(k) ? `<b>${esc(l)}</b>` : esc(l)}</td><td>${pillHtml(u.pc[k])}</td>${ms.map((x) => `<td>${pillHtml(x.pc[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="note" style="padding:10px 0 0">Bold = his standout stats. Senior percentiles are within the player's own league. ${u.g === "GK" ? "Goalkeepers are compared on passing only: shot-stopping stats aren't reliable over a few matches." : ""}${u.m < U.minCreative && U.stats[u.g].some(([k]) => k === "xa" || k === "key_passes") ? ` xA and key passes need ${U.minCreative}+ minutes, so they're blank for him.` : ""}</div>`;
+    drawU17Pizza($("upz"), u, x, stats);
+    if (CL) { $("udetail").insertAdjacentHTML("beforeend", `<div id="ufit"></div>`); renderFit(u); }
+  }
+};
+$("udetail").addEventListener("click", (e) => {
+  if (e.target.closest("#uopen")) {
+    const u = U.players.find((x) => uid(x) === st.usel), x = u.mt[Math.min(st.umatch, u.mt.length - 1)];
+    st.ca = cLabel([u.n, u.t, "", u.f, u.g, u.m]); st.cb = cLabel([x.n, x.c, x.l, u.f, u.g, x.m]); st.cgrp = "";
+    $("ca").value = st.ca; $("cb").value = st.cb; setSeg($("cgrp"), "c", ""); location.hash = "compare"; return;
+  }
+  const b = e.target.closest("#umatch button"); if (!b) return; st.umatch = +b.dataset.k; render();
+});
+$("uq").addEventListener("input", (e) => { st.uq = e.target.value; render(); });
+$("uteam").addEventListener("change", (e) => { st.uteam = e.target.value; render(); });
+$("uleague").addEventListener("change", (e) => { st.uleague = e.target.value; render(); });
+$("upos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st.upos = b.dataset.u; setSeg($("upos"), "u", st.upos); render(); });
+$("utbl").addEventListener("click", (e) => {
+  const h = e.target.closest("th[data-us]"); if (h) { st.usort = h.dataset.us; render(); return; }
+  const r = e.target.closest("tr[data-u]"); if (!r) return;
+  st.usel = st.usel === r.dataset.u ? null : r.dataset.u; st.umatch = 0; render();
+  if (st.usel) $("udetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+// ---------- Club fit (U17 tab): which clubs suit a U17 player ----------
+// Self-contained: to remove it, delete this block, the clubs.json fetch in start(), the #ufit line in renderU17 and its CSS.
+// fit = weighted mix of role fit (his similarity to the club's senior players in his position, minutes-weighted, as a
+// percentile among clubs), style fit (how the team ranks on the team stats tied to his strengths) and pathway (how open
+// the position's minutes are + how weak the regulars are). All three are 0-100.
+let CL = null; // clubs.json
+const FIT_STYLE = { passes: ["passes", "pass_pct"], pass_pct: ["pass_pct"], touches: ["passes"], f3_passes: ["f3_passes"], long: ["long"], crosses: ["crosses"],
+  dribble_att: ["dribbles"], dribbles: ["dribbles"], box_touches: ["box"], aerials: ["aerials", "long"], ground: ["defending"], duels_won: ["defending"],
+  clearances: ["clearances"], xa: ["chances"], key_passes: ["chances"], fouls_won: ["dribbles"] };
+const BIG5 = new Set(["Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1"]);
+const HOME = { Spain: ["LaLiga"], Italy: ["Serie A"], France: ["Ligue 1"], Belgium: ["Jupiler Pro League"] };
+const NOT_EU = new Set(["Premier League", "Championship", "Süper Lig"]);
+let CLUB_PLAYERS = null; // "league|team" -> senior players from the Compare data
+const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+const renderFit = (u) => {
+  CLUB_PLAYERS ??= Object.groupBy([...CP.values()].filter((p) => p.league), (p) => p.league + "|" + p.team);
+  const stats = U.stats[u.g];
+  const sim = (s) => { let w = 0, d = 0; for (const [k, , wt] of stats) if (u.pc[k] != null && s.pc[k] != null) { const ww = wt * (u.pc[k] >= 85 ? 2 : 1); w += ww; d += ww * (u.pc[k] - s.pc[k]) ** 2; } return w ? 100 - Math.sqrt(d / w) : null; };
+  // his strengths: stats above the median, weighted by how far above
+  const str = stats.map(([k, l]) => [k, l, Math.max(0, (u.pc[k] ?? 0) - 50)]).filter((x) => x[2] > 0 && FIT_STYLE[x[0]]);
+  const TL = Object.fromEntries(CL.team);
+  const rows = CL.clubs.map((c) => {
+    const here = (CLUB_PLAYERS[c.l + "|" + c.c] ?? []).filter((p) => p.f === u.f).map((p) => ({ p, s: sim(p) })).filter((x) => x.s != null);
+    const roleRaw = here.length ? here.reduce((a, x) => a + x.s * x.p.m, 0) / here.reduce((a, x) => a + x.p.m, 0) : null;
+    let sw = 0, sv = 0; const parts = {};
+    for (const [k, , w] of str) for (const tk of FIT_STYLE[k]) { sw += w; sv += w * c.style[tk]; parts[tk] = (parts[tk] ?? 0) + w * c.style[tk]; }
+    const style = sw ? sv / sw : 50;
+    const pos = c.pos[u.f], path = pos ? (pos.openPct + (100 - (pos.inc ?? 50))) / 2 : 0;
+    return { c, here: here.sort((a, b) => b.s - a.s), roleRaw, style, path, pos, top: Object.entries(parts).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k) };
+  });
+  // role fit as a percentile among clubs (a club with no senior player in his position gets 0)
+  const rr = rows.filter((r) => r.roleRaw != null).map((r) => r.roleRaw).sort((a, b) => a - b);
+  for (const r of rows) r.role = r.roleRaw == null ? 0 : Math.round((100 * rr.filter((v) => v < r.roleRaw).length) / Math.max(1, rr.length - 1));
+  const [wr, ws, wp] = st.fitW, wt = wr + ws + wp || 1;
+  for (const r of rows) r.fit = (wr * r.role + ws * r.style + wp * r.path) / wt;
+  const home = HOME[u.t] ?? [];
+  const ok = (r) => (st.fitLvl === "big5" ? BIG5.has(r.c.l) : st.fitLvl === "step" ? !BIG5.has(r.c.l) : true)
+    && (st.fitElig === "home" ? home.includes(r.c.l) : st.fitElig === "eu" ? !NOT_EU.has(r.c.l) || home.includes(r.c.l) : true);
+  const list = rows.filter(ok).sort((a, b) => b.fit - a.fit).slice(0, 10);
+  const pname = FINE_NAME[u.f].toLowerCase();
+  const why = (r) => {
+    const b = r.here[0];
+    const role = b ? `Role: ${esc(b.p.n)} is ${Math.round(b.s)} similar (${b.p.m}')` : `Role: no ${pname} with ${U.minSenior}+ minutes`;
+    const style = r.top.length ? `Style: ${r.top.map((k) => `${ord(r.c.style[k])} percentile for ${esc(TL[k])}`).join(", ")}` : "Style: no clear strengths to match";
+    const path = r.pos ? `Pathway: regulars ${r.pos.regs.map(([n, m]) => `${esc(n)} (${m}')`).join(", ")}; ${r.pos.open}% of ${pname} minutes go to others${r.pos.inc != null ? `; regulars rated ${ord(r.pos.inc)} percentile` : ""}` : `Pathway: the club barely uses a ${pname}`;
+    return `${role}<br>${style}<br>${path}`;
+  };
+  const sl = (i, l) => `<label>${l}<input type="range" min="0" max="100" step="5" value="${st.fitW[i]}" data-fw="${i}"><b>${st.fitW[i]}</b></label>`;
+  const seg = (id, attr, cur, opts) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-${attr}="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
+  $("ufit").innerHTML = `<h3>Club fit <span class="dim">— which of the ${CL.clubs.length} clubs in our 10 leagues suit ${esc(u.n)}'s profile</span></h3>`
+    + `<div class="ctrl">${sl(0, "Role")}${sl(1, "Style")}${sl(2, "Pathway")}`
+    + seg("fitlvl", "fl", st.fitLvl, [["", "Any league"], ["step", "Stepping-stone leagues"], ["big5", "Big 5"]])
+    + seg("fitelig", "fe", st.fitElig, [["", "Ignore transfer rules"], ["home", "Under 18: home country only"], ["eu", "Under 18 with EU passport"]]) + `</div>`
+    + (list.length ? `<div class="wrap" style="margin:0"><table><thead><tr><th>#</th><th class="l">Club</th><th>Fit</th><th>Role</th><th>Style</th><th>Pathway</th><th class="l">Why</th></tr></thead><tbody>${list.map((r, i) => `<tr><td>${i + 1}</td><td class="l"><span class="pname">${esc(r.c.c)}</span><span class="dim">${esc(r.c.l)}</span></td><td>${pillHtml(Math.round(r.fit))}</td><td>${pillHtml(r.role)}</td><td>${pillHtml(Math.round(r.style))}</td><td>${pillHtml(Math.round(r.path))}</td><td class="why">${why(r)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="dim">No club in our leagues passes these filters${st.fitElig === "home" ? ` — ${esc(u.t)} has no league in our data, so under FIFA's rules for under-18 transfers he'd usually have to wait until 18 to move abroad` : ""}.</p>`)
+    + `<div class="note" style="padding:10px 0 0"><b>Role</b> = how much the club's senior ${pname}s (${U.minSenior}+ minutes) play like him, as a percentile among clubs. <b>Style</b> = how the team ranks among all clubs on the team stats tied to his strengths. <b>Pathway</b> = how open the position is (minutes not taken by the regulars) and how weak the regulars are (Flashscore rating within their league). It describes 2025/26 only, doesn't know players' ages or contracts, and says nothing about whether he's good enough for that league. The transfer filters follow FIFA's under-18 rule and UK rules as I understand them: check them for a real move.</div>`;
+};
+// sliders: show the number while dragging, re-rank on release (re-rendering mid-drag would drop the slider)
+$("udetail").addEventListener("input", (e) => { const r = e.target.closest("[data-fw]"); if (r) r.nextElementSibling.textContent = r.value; });
+$("udetail").addEventListener("change", (e) => { const r = e.target.closest("[data-fw]"); if (!r) return; st.fitW[+r.dataset.fw] = +r.value; render(); });
+$("udetail").addEventListener("click", (e) => {
+  const a = e.target.closest("#fitlvl button"), b = e.target.closest("#fitelig button");
+  if (a) { st.fitLvl = a.dataset.fl; render(); } else if (b) { st.fitElig = b.dataset.fe; render(); }
+});
+
+// ---------- Compare: any two players, U17 or senior ----------
+// rows from u17.json compare.players: [name, team, league ("" = U17 World Cup), exact position, group, minutes, percentiles]
+const FINE_NAME = { ST: "Striker", W: "Winger", AM: "Attacking midfielder", MF: "Midfielder", FB: "Fullback", CB: "Centre back", GK: "Goalkeeper" };
+const UGROUP = { ATT: "attackers", MID: "midfielders", DEF: "defenders", GK: "goalkeepers" };
+const cLabel = (r) => `${r[0]} · ${r[1]} · ${r[2] || "U17 World Cup"} · ${r[3]} · ${r[5]}'`;
+let CP = null; // label -> {n, team, league, f, g, m, pc}
+const cWeight = (g, key) => U.stats[g].find((x) => x[0] === key)?.[2] ?? 0;
+// "All stats" order: grouped by kind so the pizza reads round in sections
+const C_ALL = ["goals", "xg", "shots", "sot", "box_touches", "xa", "assists", "key_passes", "big_ch", "crosses", "passes", "pass_pct", "f3_passes", "f3_pct", "long", "long_pct", "touches",
+  "dribbles", "dribble_att", "dribble_pct", "fouls_won", "tackles", "tackle_pct", "interceptions", "clearances", "duels_won", "duel_pct", "aerials", "aerial_pct", "ground", "ground_pct"];
+const cKeys = (A, B) => st.cstats ?? (st.cgrp === "ALL" ? [...C_ALL, ...(A.g === "GK" || B.g === "GK" ? ["saves", "prevented"] : [])] : U.stats[st.cgrp || A.g].map((x) => x[0]));
+const renderCompare = () => {
+  if (!CP) { $("csum").textContent = "Could not load the comparison data (u17.json)."; $("cdetail").hidden = true; return; }
+  const A = CP.get(st.ca), B = CP.get(st.cb), g = (st.cgrp !== "ALL" && st.cgrp) || A?.g || "ATT";
+  $("csum").innerHTML = `Pick any two of ${CP.size.toLocaleString()} players: U17 World Cup players with ${U.minU17}+ minutes and senior players with ${U.minSenior}+ minutes in ${U.leagues.length} leagues. Each number is a percentile within that player's own exact position (U17 players against U17 players, senior players against their own league), averaging the per 90 and share-of-team views. The preset buttons pick the stats that hold up over a tournament-sized sample for each position; add or remove any stat with the bar above. Stats marked * aren't reliable over a few matches for ${UGROUP[g]}, so read them with care, and they don't count toward similarity.`;
+  $("cdetail").hidden = !(A && B);
+  $("cstats").hidden = !(A && B);
+  if (!A || !B) return;
+  const LAB = Object.fromEntries(U.compare.keys.map((k, i) => [k, U.compare.labels[i]]));
+  const keys = cKeys(A, B), stats = keys.map((k) => [k, LAB[k] + (cWeight(g, k) ? "" : " *"), cWeight(g, k)]);
+  $("cstats").innerHTML = `<span class="faint">${keys.length} stats:</span>${keys.map((k, i) => `<span class="chip">${esc(LAB[k])}<button data-crm="${i}" title="Remove" aria-label="Remove ${esc(LAB[k])}">×</button></span>`).join("")}`
+    + `<select id="cadd" aria-label="Add a stat"><option value="">+ Add a stat…</option>${U.compare.keys.filter((k) => !keys.includes(k)).map((k) => `<option value="${k}">${esc(LAB[k])}</option>`).join("")}</select>`
+    + (st.cstats ? `<button id="creset">Reset</button>` : "");
+  const who = (p) => `${esc(p.n)} (${esc(p.team)}, ${esc(p.league || "U17")}, ${esc(FINE_NAME[p.f])}, ${p.m}')`;
+  // similarity the same way as the U17 matches: 100 - weighted RMS gap; stats where player 1 is in his top 15% count double
+  let w = 0, d = 0;
+  for (const [key, , wt] of stats) if (A.pc[key] != null && B.pc[key] != null) { const ww = wt * (A.pc[key] >= 85 ? 2 : 1); w += ww; d += ww * (A.pc[key] - B.pc[key]) ** 2; }
+  const sim = w ? Math.round(100 - Math.sqrt(d / w)) : null;
+  const nRel = stats.filter(([key, , wt]) => wt && A.pc[key] != null && B.pc[key] != null).length;
+  const pairs = stats.filter(([key]) => A.pc[key] != null && B.pc[key] != null).map(([key, l]) => ({ l, a: A.pc[key], b: B.pc[key], gap: Math.abs(A.pc[key] - B.pc[key]) }));
+  const alike = [...pairs].sort((p, q) => p.gap - q.gap || q.a + q.b - p.a - p.b).filter((p) => p.gap <= 10).slice(0, 4);
+  const apart = [...pairs].sort((p, q) => q.gap - p.gap).filter((p) => p.gap >= 20).slice(0, 4);
+  const li = (p) => `<li>${esc(p.l)} <span class="dim">— <b style="color:var(--accent)">${p.a}</b> vs <b style="color:var(--hl)">${p.b}</b></span></li>`;
+  const notes = [A.f !== B.f ? `They play different positions, so each is ranked against his own position: a 90 means top 10% <i>for a ${esc(FINE_NAME[A.f].toLowerCase())}</i> on one side and <i>for a ${esc(FINE_NAME[B.f].toLowerCase())}</i> on the other.` : "",
+    [A, B].some((p) => p.g !== g) ? `Showing the stat set for ${UGROUP[g]}.` : "",
+    "Bold = player 1's standout stats (top 10%)."].filter(Boolean).join(" ");
+  $("cdetail").innerHTML = `<div class="ucmp${stats.length > 16 ? " big" : ""}"><div><div class="legend" style="margin:0 0 6px"><span><i style="background:var(--accent)"></i>${who(A)}</span><span><i style="background:var(--hl)"></i>${who(B)}</span></div><svg id="cpz" viewBox="0 0 640 600" role="img" aria-label="Pizza chart comparing ${esc(A.n)} with ${esc(B.n)}"></svg></div>`
+    + `<div class="uwhy"><p class="sub" style="margin:0 0 12px">Similarity <b style="color:var(--text)">${sim ?? "–"}</b> = 100 minus the average percentile gap across the ${nRel} reliable stats shown (player 1's top-15% stats count double).</p><h4>Most alike</h4><ul>${alike.map(li).join("") || '<li class="dim">No stat within 10 points.</li>'}</ul><h4>Biggest differences</h4><ul>${apart.map(li).join("") || '<li class="dim">No gap of 20+ points.</li>'}</ul></div></div>`
+    + `<div class="wrap" style="margin:0"><table><thead><tr><th class="l">Stat</th><th>${esc(A.n)}<small>${esc(A.team)}</small></th><th>${esc(B.n)}<small>${esc(B.team)}</small></th></tr></thead><tbody>${stats.map(([k, l]) => `<tr><td class="l">${A.so.includes(k) ? `<b>${esc(l)}</b>` : esc(l)}</td><td>${pillHtml(A.pc[k])}</td><td>${pillHtml(B.pc[k])}</td></tr>`).join("")}</tbody></table></div><div class="note" style="padding:10px 0 0">${notes}${[A, B].some((p) => !p.league && p.m < U.minCreative) && stats.some(([k]) => k === "xa" || k === "key_passes") ? ` xA and key passes need ${U.minCreative}+ minutes for U17 players, so they can be blank.` : ""}</div>`;
+  drawU17Pizza($("cpz"), A, B, stats);
+};
+const cPick = (which, e) => {
+  const v = e.target.value;
+  if (CP?.has(v)) { st[which] = v; render(); }
+  else if (e.type === "change" && v) toast("Pick a player from the list");
+};
+for (const [id, k] of [["ca", "ca"], ["cb", "cb"]]) { $(id).addEventListener("input", (e) => cPick(k, e)); $(id).addEventListener("change", (e) => cPick(k, e)); }
+$("cswap").addEventListener("click", () => { [st.ca, st.cb] = [st.cb, st.ca]; $("ca").value = st.ca; $("cb").value = st.cb; render(); });
+$("cgrp").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st.cgrp = b.dataset.c; st.cstats = null; setSeg($("cgrp"), "c", st.cgrp); render(); });
+$("cstats").addEventListener("click", (e) => {
+  const A = CP.get(st.ca), B = CP.get(st.cb);
+  const rm = e.target.closest("[data-crm]"); if (rm) { const ks = [...cKeys(A, B)]; ks.splice(+rm.dataset.crm, 1); st.cstats = ks; render(); return; }
+  if (e.target.closest("#creset")) { st.cstats = null; render(); }
+});
+$("cstats").addEventListener("change", (e) => { if (e.target.id !== "cadd" || !e.target.value) return; st.cstats = [...cKeys(CP.get(st.ca), CP.get(st.cb)), e.target.value]; render(); });
+
+// ---------- views ----------
+const VIEWS = ["rankings", "card", "pizza", "scatter", "filter", "u17", "compare"];
+const render = () => {
+  for (const v of VIEWS) $("v-" + v).hidden = v !== st.view;
+  document.querySelectorAll("#nav a").forEach((a) => (a.getAttribute("href") === "#" + st.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  ({ rankings: renderRankings, card: renderCard, pizza: renderPizza, scatter: renderScatter, filter: renderFilter, u17: renderU17, compare: renderCompare })[st.view]();
+  window.claude?.hot?.snapshot?.(() => st);
+};
+const route = () => { const h = location.hash.slice(1); st.view = VIEWS.includes(h) ? h : "rankings"; render(); };
+const openCard = (id) => { st.sel = id; location.hash = "card"; };
+
+// ---------- events ----------
+$("mode").addEventListener("click", (e) => {
+  const m = e.target.closest("button")?.dataset.m; if (!m) return;
+  // per 90 from a few minutes is noise (2 minutes, 1 tackle = 45 per 90): raise a low minimum when leaving totals
+  if (m !== "total" && st.mode === "total" && st.mins < POOL_MIN) { st.mins = POOL_MIN; $("mins").value = POOL_MIN; $("minsv").textContent = POOL_MIN; toast(`Min. minutes set to ${POOL_MIN} for per 90`); }
+  st.mode = m; setSeg($("mode"), "m", m); render();
+});
+$("pos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st.pos = b.dataset.p; setSeg($("pos"), "p", st.pos); st.shown = 100; render(); });
+$("q").addEventListener("input", (e) => { st.q = e.target.value; st.shown = 100; render(); });
+$("team").addEventListener("change", (e) => { st.team = e.target.value; st.shown = 100; render(); });
+$("mins").addEventListener("input", (e) => { st.mins = +e.target.value; $("minsv").textContent = st.mins; st.shown = 100; render(); });
+$("cats").addEventListener("click", (e) => { const c = e.target.closest("button")?.dataset.c; if (!c) return; st.cat = c; st.sort = CATS[c][0]; st.dir = -1; render(); });
+$("tbl").addEventListener("click", (e) => {
+  const th = e.target.closest("th[data-s]");
+  if (th) { const s = th.dataset.s; st.dir = st.sort === s ? -st.dir : -1; st.sort = s; render(); return; }
+  const tr = e.target.closest("tr[data-id]"); if (tr) openCard(tr.dataset.id);
+});
+$("more").addEventListener("click", () => { st.shown += 100; render(); });
+$("copy").addEventListener("click", async () => {
+  const lines = csvRows();
+  try { await navigator.clipboard.writeText(lines.join("\n")); toast(`Copied ${lines.length - 1} rows as CSV: paste into Excel or Sheets`); } catch { toast("Copy was blocked by the browser"); }
+});
+// player pickers (card and pizza share one selection)
+document.querySelectorAll(".picker").forEach((box) => {
+  box.addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.classList.contains("pk-team")) { box.dataset.team = el.value; renderPicker(box); return; }
+    if (el.classList.contains("pk-pos")) { box.dataset.pos = el.value; renderPicker(box); return; }
+    if (el.classList.contains("pk-player") && el.value) { st.sel = el.value; st.pzStats = null; render(); return; }
+    if (el.classList.contains("pk-q")) {
+      const v = el.value.trim().toLowerCase(), p = P.find((x) => label(x).toLowerCase() === v) ?? P.find((x) => x.player.toLowerCase().includes(v) || x.short.toLowerCase().includes(v));
+      if (p) { st.sel = pid(p); st.pzStats = null; render(); }
+    }
+  });
+});
+$("ccmp").addEventListener("change", (e) => { st.cmp = e.target.value; render(); });
+$("pcmp").addEventListener("change", (e) => { st.cmp = e.target.value; render(); });
+$("pzlist").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; const ids = [...pzStats(pickedPlayer())]; ids.splice(+b.dataset.rm, 1); st.pzStats = ids; render(); });
+$("pzadd").addEventListener("change", (e) => { if (!e.target.value) return; st.pzStats = [...pzStats(pickedPlayer()), e.target.value]; render(); });
+$("pzreset").addEventListener("click", () => { st.pzStats = null; render(); });
+$("cardbody").addEventListener("click", () => {});
+for (const [id, k, num] of [["sx", "sx"], ["sy", "sy"], ["sxn", "sxn"], ["syn", "syn"], ["spos", "spos"], ["steam", "steam"], ["slab", "slab", 1]]) $(id).addEventListener("change", (e) => { st[k] = num ? +e.target.value : e.target.value; render(); });
+$("swap").addEventListener("click", () => { [st.sx, st.sy, st.sxn, st.syn] = [st.sy, st.sx, st.syn, st.sxn]; syncControls(); render(); });
+$("smins").addEventListener("input", (e) => { st.smins = +e.target.value; $("sminsv").textContent = st.smins; render(); });
+$("shl").addEventListener("input", (e) => { st.shl = e.target.value; render(); });
+$("sc").addEventListener("click", (e) => { const d = e.target.closest(".dot"); if (d) openCard(d.dataset.id); });
+$("fmins").addEventListener("input", (e) => { st.fmins = +e.target.value; $("fminsv").textContent = st.fmins; renderConds(); render(); });
+$("fpos").addEventListener("change", (e) => { st.fpos = e.target.value; render(); });
+$("fteam").addEventListener("change", (e) => { st.fteam = e.target.value; render(); });
+$("conds").addEventListener("change", (e) => {
+  const row = e.target.closest(".cond"); if (!row) return;
+  const c = st.conds[+row.dataset.i], id = e.target.id;
+  if (id.startsWith("c-s-")) { c.s = e.target.value; c.min = ""; c.max = ""; renderConds(); }
+  else if (id.startsWith("c-n-")) { c.n = e.target.value; c.min = ""; c.max = ""; renderConds(); }
+  render();
+});
+$("conds").addEventListener("input", (e) => {
+  const row = e.target.closest(".cond"); if (!row) return;
+  const c = st.conds[+row.dataset.i], id = e.target.id;
+  if (id.startsWith("c-min-")) c.min = e.target.value; else if (id.startsWith("c-max-")) c.max = e.target.value; else return;
+  render();
+});
+$("conds").addEventListener("click", (e) => { const d = e.target.closest("[data-del]"); if (!d) return; st.conds.splice(+d.dataset.del, 1); st.fsort = 0; renderConds(); render(); });
+$("addc").addEventListener("click", () => { st.conds.push({ s: "kp", n: "p90", min: "", max: "" }); renderConds(); render(); });
+$("clrc").addEventListener("click", () => { st.conds = []; st.fsort = 0; renderConds(); render(); });
+$("ftbl").addEventListener("click", (e) => {
+  const th = e.target.closest("th[data-f]");
+  if (th) { const f = +th.dataset.f; st.fdir = st.fsort === f ? -st.fdir : -1; st.fsort = f; render(); return; }
+  const tr = e.target.closest("tr[data-id]"); if (tr) openCard(tr.dataset.id);
+});
+addEventListener("hashchange", route);
+const ro = new ResizeObserver(() => { if (st.view === "pizza") drawPizza(); if (st.view === "scatter") renderScatter(); if (st.view === "card") drawStrips(); });
+ro.observe($("pz")); ro.observe($("sc")); ro.observe($("cardbody"));
+
+// ---------- boot ----------
+const syncControls = () => {
+  setSeg($("mode"), "m", st.mode); setSeg($("pos"), "p", st.pos);
+  $("q").value = st.q; $("team").value = st.team; $("steam").value = st.steam; $("fteam").value = st.fteam;
+  for (const [i, v] of [["mins", st.mins], ["smins", st.smins], ["fmins", st.fmins]]) { $(i).value = v; $(i + "v").textContent = v; }
+  $("sx").innerHTML = statOpts(st.sx); $("sy").innerHTML = statOpts(st.sy);
+  $("sxn").value = st.sxn; $("syn").value = st.syn; $("slab").value = st.slab; $("shl").value = st.shl;
+  $("spos").innerHTML = posOpts(st.spos); $("fpos").innerHTML = posOpts(st.fpos);
+  renderConds();
+  setSeg($("upos"), "u", st.upos); $("uq").value = st.uq;
+  if (U) { $("uteam").value = st.uteam; $("uleague").value = st.uleague; }
+  $("ca").value = st.ca; $("cb").value = st.cb; setSeg($("cgrp"), "c", st.cgrp);
+};
+// one league at a time (leagues/<slug>.json, built by build_rankings.mjs); every percentile compares within that league
+const loadLeague = async (slug) => {
+  const d = await (await fetch(`leagues/${slug}.json`)).json();
+  P = d.rows.map((r) => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.g = GROUP[o.position] ?? "MID"; o.fg = FINE[o.position] ?? "MF"; o.short = o.player; o.player = o.name || o.player; return o; });
+  pctCache.clear();
+  $("league").value = slug;
+  $("sub").textContent = `${d.matches} matches · ${P.length} players · data updated ${new Date(d.updated).toLocaleString()}${d.latest ? ` · latest: ${d.latest}` : ""}`;
+  const maxMin = Math.max(...P.map((p) => p.minutes));
+  for (const i of ["mins", "smins", "fmins"]) $(i).max = maxMin;
+  const teams = [...new Set(P.map((p) => p.team))].sort().map((tm) => `<option>${esc(tm)}</option>`).join("");
+  for (const i of ["team", "steam", "fteam"]) $(i).innerHTML = `<option value="">All teams</option>` + teams;
+  $("names").innerHTML = P.map((p) => `<option value="${esc(label(p))}"></option>`).join("");
+  st.sel = pid([...P].sort((a, b) => (b.rating ?? 0) * (b.minutes >= 1500) - (a.rating ?? 0) * (a.minutes >= 1500))[0]);
+};
+$("league").addEventListener("change", async (e) => {
+  st.league = e.target.value; st.team = st.steam = st.fteam = st.shl = ""; st.pzStats = null;
+  try { await loadLeague(st.league); } catch (err) { toast("Could not load that league"); return; }
+  syncControls(); render();
+});
+const start = async (saved) => {
+  try {
+    const idx = await (await fetch("leagues/index.json")).json();
+    $("league").innerHTML = idx.map((l) => `<option value="${esc(l.slug)}">${esc(l.name)}</option>`).join("");
+    st.league = idx.some((l) => l.slug === saved?.league) ? saved.league : "premier-league";
+    await loadLeague(st.league);
+  } catch (e) { $("sub").textContent = "Could not load the player data."; return; }
+  try {
+    U = await (await fetch("u17.json")).json();
+    $("uteam").innerHTML += [...new Set(U.players.map((u) => u.t))].sort().map((t) => `<option>${esc(t)}</option>`).join("");
+    $("uleague").innerHTML += U.leagues.map((l) => `<option value="${esc(l)}">Matches in ${esc(l)}</option>`).join("");
+    if (U.compare) {
+      const { keys, players } = U.compare;
+      CP = new Map(players.map((r) => {
+        const pc = Object.fromEntries(keys.map((k, i) => [k, r[6][i]]));
+        return [cLabel(r), { n: r[0], team: r[1], league: r[2], f: r[3], g: r[4], m: r[5], pc, so: keys.filter((k) => pc[k] >= U.standout) }];
+      }));
+      $("cnames").innerHTML = [...CP.keys()].map((l) => `<option value="${esc(l)}"></option>`).join("");
+      // default pair: the top U17 player and his closest senior match
+      const u = U.players[0], x = u.mt[0];
+      if (!st.ca) st.ca = cLabel([u.n, u.t, "", u.f, u.g, u.m]);
+      if (!st.cb) st.cb = cLabel([x.n, x.c, x.l, u.f, u.g, x.m]);
+    }
+  } catch (e) { U = null; }
+  try { CL = await (await fetch("clubs.json")).json(); } catch (e) { CL = null; } // Club fit panel; optional
+  if (saved && saved.conds && saved.conds.every((c) => "n" in c)) Object.assign(st, saved, { sel: P.some((p) => pid(p) === saved.sel) ? saved.sel : st.sel });
+  syncControls();
+  route();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
